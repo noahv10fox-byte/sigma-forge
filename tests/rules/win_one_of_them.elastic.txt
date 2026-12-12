@@ -1,0 +1,30 @@
+regla: Mimikatz Or Rubeus Execution (2d6f8b41-9c37-4e05-8a7b-1f4d9c3e5a19)
+objetivo: elastic
+consulta:
+{
+  "query": {
+    "bool": {
+      "should": [
+        {
+          "wildcard": {
+            "CommandLine": {
+              "value": "*Invoke-Mimikatz*"
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "CommandLine": {
+              "value": "*Rubeus.exe*"
+            }
+          }
+        }
+      ],
+      "minimum_should_match": 1
+    }
+  }
+}
+
+avisos:
+  - `CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado
+  - `CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado

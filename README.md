@@ -169,6 +169,35 @@ Los identificadores son deterministas: el `id` de la regla Wazuh (rango 100000�
 de Suricata (≥ 1000000) salen de un hash de `id` y `title`, así que la misma regla siempre produce
 el mismo identificador.
 
+### Modificadores, campos y condiciones
+
+| Elemento | Exacto en | Solo aproximado en | Se rechaza u omite |
+| --- | --- | --- | --- |
+| `campo: valor` | Wazuh, Elastic (`term`) | Suricata | — |
+| lista de valores (OR, mismo campo) | Wazuh, Elastic | Suricata | — |
+| `contains` | Wazuh | Suricata, Elastic | — |
+| `startswith` | Wazuh | Suricata, Elastic | — |
+| `endswith` | Wazuh | Suricata, Elastic | — |
+| `re` | Wazuh | Suricata, Elastic | — |
+| `all` | Wazuh, Elastic | Suricata | — |
+| `contains\|all`, `endswith\|all`, cualquier operador con `all` | Wazuh, Elastic | Suricata | — |
+| dos operadores en un campo (`contains\|startswith`) | — | — | todos (aviso) |
+| `not` de un campo | Wazuh ≥ 4.3, Elastic | Suricata | — |
+| `not` de un grupo con paréntesis | Elastic | — | Wazuh, Suricata (aviso) |
+| `1 of ...`, `1 of them` | Elastic | — | Wazuh, Suricata (aviso) |
+| `all of ...`, `all of them` | Wazuh, Elastic | Suricata | — |
+| `keywords` | — | — | todos (aviso) |
+| `base64`, `base64offset` | — | — | todos (aviso) |
+| `exists`, `cidr`, `gt`/`gte`/`lt`/`lte`, `fieldref`, `expand`, `wide`, `windash`, `utf16*` | — | — | todos (aviso) |
+| selección sin campo (`selection: mimikatz`) | — | — | todos (aviso) |
+
+La última columna mezcla dos cosas distintas:
+
+- **Se rechaza** (código 2): lo que no es Sigma válido, como un operador desconocido (`EventID|fuzzy`),
+  una `condition` que no se puede leer o un valor de tipo no válido.
+- **Se omite** (aviso, y `--strict` falla con código 1): Sigma lo permite, pero este traductor no lo
+  expresa. La consulta sale sin esa cláusula y el aviso dice cuál es.
+
 ## Límites, sin adornos
 
 - **Wazuh**: una regla Wazuh combina sus `<field>` con AND. Un OR entre campos distintos no cabe en
@@ -192,20 +221,52 @@ el mismo identificador.
   comodines. Cualquier otra forma (`| count() > 10`, `near`, `0 of`) se rechaza en la validación.
 - **Selecciones sin campo** (búsqueda por palabra clave, por ejemplo `selection: mimikatz`): se
   validan con un aviso y no se traducen.
+- **Entrada**: se rechazan las reglas de más de 1 MiB (1 048 576 bytes) y los ficheros vacíos o que
+  no sean un mapa YAML. Cada caso da su mensaje y código 2.
 - **No es un linter completo de Sigma**: no comprueba atributos opcionales, ni el catálogo de campos,
   ni la taxonomía de `logsource` más allá de que exista.
 - El corpus de `tests/rules/` son reglas de ejemplo escritas para este proyecto, no reglas del
   repositorio oficial de SigmaHQ. Las salidas del corpus son golden: los tests comparan byte a byte.
 
+## Cómo añadir un objetivo nuevo
+
+Pasos reales, con los ficheros que hay que tocar:
+
+1. Crea `src/sigma_forge/targets/<objetivo>.py` con esta firma, que es la que espera el registro:
+
+   ```python
+   def render(root: Node | None, rule: dict[str, Any], warn: list[str]) -> str: ...
+   ```
+
+   `root` es el árbol de la regla (`Clause`, `AllOf`, `AnyOf`, `Not`) que construye
+   `sigma_forge.tree.build_tree`. Añade un texto a `warn` por cada parte que no puedas expresar y
+   devuelve el texto de la consulta. `sigma_forge.tree.conjuncts(root)` te da las partes unidas
+   con AND, que es lo que necesitas si el destino no sabe hacer OR.
+2. Regístralo en `src/sigma_forge/targets/__init__.py`: importa el módulo y añádelo a `TARGETS` y a
+   `RENDERERS`. El CLI toma de `TARGETS` las opciones de `--target`.
+3. Añade al corpus dos reglas en `tests/rules/`: una que se traduzca exacta y otra con una parte no
+   traducible, para fijar los avisos.
+4. Genera los golden con `sigma-forge convert tests/rules/<regla>.yml --target <objetivo>` y guarda
+   la salida exacta en `tests/rules/<regla>.<objetivo>.txt` (y la de `--format json` en `.json`).
+   Revisa el contenido a mano antes de guardarlo: el test compara byte a byte.
+5. Añade la fila del nuevo objetivo a las tablas de este README y a la lista de límites.
+6. Pasa `ruff check .`, `ruff format --check .`, `mypy src` (estricto) y
+   `pytest --cov --cov-fail-under=85`.
+
 ## Tests y CI
 
 ```bash
-pytest --cov    # falla por debajo del 85 %
+pytest --cov --cov-fail-under=85
 ```
 
-- `tests/rules/` tiene 10 reglas válidas con su salida esperada al lado
+- `tests/rules/` tiene 15 reglas válidas con su salida esperada al lado
   (`*.wazuh.txt`, `*.suricata.txt`, `*.elastic.txt`, `*.wazuh.json`, ...) y 7 casos negativos.
 - Los tests comparan la salida exacta y los códigos de salida, no solo que el programa no pete.
+- Propiedades con `hypothesis`: condiciones aleatorias, reglas aleatorias y ficheros aleatorios no
+  lanzan excepciones sin capturar. El CLI solo devuelve códigos controlados y nunca una traza.
+- Robustez cubierta: fichero que no existe, fichero vacío, YAML que no es un mapa, regla de más de
+  1 MiB y fichero sin permisos, cada uno con su mensaje y su exit code.
+- `mypy src` corre en modo `strict`; no hay `# type: ignore` ni códigos desactivados en `src/`.
 - GitHub Actions: Python 3.10, 3.11 y 3.12 en `ubuntu-22.04` y `ubuntu-24.04`, con `ruff check .`,
   `ruff format --check .`, `mypy src` y `pytest --cov`.
 

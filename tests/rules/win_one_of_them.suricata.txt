@@ -1,0 +1,9 @@
+regla: Mimikatz Or Rubeus Execution (2d6f8b41-9c37-4e05-8a7b-1f4d9c3e5a19)
+objetivo: suricata
+consulta:
+# alert tcp any any -> any any (msg:"Sigma: Mimikatz Or Rubeus Execution" sid:6882357; rev:1;)
+
+avisos:
+  - Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada
+  - cláusula no traducible a Suricata: OR: Suricata une las opciones de una firma con AND; un OR necesita varias firmas
+  - la firma queda desactivada (comentada) porque no tiene condiciones traducibles; escríbela a mano

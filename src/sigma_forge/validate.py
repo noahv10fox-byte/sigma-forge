@@ -7,7 +7,7 @@ from fnmatch import fnmatchcase
 from typing import Any
 
 from .condition import ConditionError, parse_condition, references
-from .problems import Problem, aviso, error, has_errors
+from .problems import NOT_TRANSLATABLE, Problem, aviso, error, has_errors
 from .tree import SUPPORTED_MODIFIERS
 
 REQUIRED_FIELDS = ("title", "id", "logsource", "detection")
@@ -178,12 +178,10 @@ def _check_selection(name: str, value: Any) -> list[Problem]:
             if not _check_scalar(item):
                 problems.append(error(f"la selección `{name}` tiene un valor de tipo no válido"))
         if not nested_maps:
-            problems.append(
-                aviso(f"la selección `{name}` no tiene campos (búsqueda por palabra clave)")
-            )
+            problems.append(_keyword_aviso(name))
         return problems
     if isinstance(value, (str, int, float, bool)):
-        return [aviso(f"la selección `{name}` no tiene campos (búsqueda por palabra clave)")]
+        return [_keyword_aviso(name)]
     return [error(f"la selección `{name}` tiene un tipo no válido: {type(value).__name__}")]
 
 
@@ -201,7 +199,8 @@ def _check_map(name: str, mapping: dict[Any, Any]) -> list[Problem]:
                     problems.append(
                         aviso(
                             f"la selección `{name}` usa `{base}|{modifier}`; "
-                            "sigma-forge no traduce ese modificador"
+                            "sigma-forge no traduce ese modificador",
+                            code=NOT_TRANSLATABLE,
                         )
                     )
                 continue
@@ -226,6 +225,15 @@ def _check_map(name: str, mapping: dict[Any, Any]) -> list[Problem]:
                     )
                 )
     return problems
+
+
+def _keyword_aviso(name: str) -> Problem:
+    if name == "keywords":
+        return aviso(
+            "`keywords` es una búsqueda por palabra clave sin campo; se omite al traducir",
+            code=NOT_TRANSLATABLE,
+        )
+    return aviso(f"la selección `{name}` no tiene campos (búsqueda por palabra clave)")
 
 
 def _check_scalar(value: Any) -> bool:

@@ -1,0 +1,19 @@
+title: PowerShell With Base64 Encoded Payload
+id: 8a3d9e60-1f74-4c25-8b19-6e5a2d0c7b22
+status: test
+description: PowerShell con un fragmento de carga codificado en base64 en la línea de comandos.
+author: sigma-forge
+date: 2026/12/12
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    Image|endswith: \powershell.exe
+  selection_payload:
+    CommandLine|base64|contains: SQBFAFgA
+  condition: selection and selection_payload
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.001

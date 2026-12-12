@@ -1,0 +1,13 @@
+regla: PowerShell With Base64 Encoded Payload (8a3d9e60-1f74-4c25-8b19-6e5a2d0c7b22)
+objetivo: wazuh
+consulta:
+<group name="sigma,">
+  <rule id="117816" level="10">
+    <field name="win.eventdata.Image" type="pcre2">\\powershell\.exe$</field>
+    <description>Sigma: PowerShell With Base64 Encoded Payload</description>
+  </rule>
+</group>
+
+avisos:
+  - la selección `selection_payload` usa modificadores que no traduzco (`base64`) (`base64` obligaría a codificar el valor en cada destino); la cláusula `CommandLine` se omite
+  - una parte de la condición se omite porque no se pudo traducir

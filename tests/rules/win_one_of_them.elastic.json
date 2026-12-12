@@ -1,0 +1,12 @@
+{
+  "regla": {
+    "titulo": "Mimikatz Or Rubeus Execution",
+    "id": "2d6f8b41-9c37-4e05-8a7b-1f4d9c3e5a19"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"bool\": {\n      \"should\": [\n        {\n          \"wildcard\": {\n            \"CommandLine\": {\n              \"value\": \"*Invoke-Mimikatz*\"\n            }\n          }\n        },\n        {\n          \"wildcard\": {\n            \"CommandLine\": {\n              \"value\": \"*Rubeus.exe*\"\n            }\n          }\n        }\n      ],\n      \"minimum_should_match\": 1\n    }\n  }\n}",
+  "avisos": [
+    "`CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado",
+    "`CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado"
+  ]
+}

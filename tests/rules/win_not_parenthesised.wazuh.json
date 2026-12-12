@@ -1,0 +1,11 @@
+{
+  "regla": {
+    "titulo": "Cmd Spawned Outside Known Parents",
+    "id": "9b4e7a12-5d83-4c60-b1f9-7a2c5e8d3f20"
+  },
+  "objetivo": "wazuh",
+  "consulta": "<group name=\"sigma,\">\n  <rule id=\"112151\" level=\"8\">\n    <field name=\"win.eventdata.EventID\" type=\"pcre2\">^4688$</field>\n    <field name=\"win.eventdata.Image\" type=\"pcre2\">\\\\cmd\\.exe$</field>\n    <description>Sigma: Cmd Spawned Outside Known Parents</description>\n  </rule>\n</group>",
+  "avisos": [
+    "cláusula no traducible a Wazuh: negación de un grupo: Wazuh no la expresa en un único `<field>`"
+  ]
+}

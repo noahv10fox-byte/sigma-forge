@@ -1,0 +1,13 @@
+{
+  "regla": {
+    "titulo": "Cmd Spawned Outside Known Parents",
+    "id": "9b4e7a12-5d83-4c60-b1f9-7a2c5e8d3f20"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"bool\": {\n      \"filter\": [\n        {\n          \"bool\": {\n            \"filter\": [\n              {\n                \"term\": {\n                  \"EventID\": 4688\n                }\n              },\n              {\n                \"wildcard\": {\n                  \"Image\": {\n                    \"value\": \"*\\\\\\\\cmd.exe\"\n                  }\n                }\n              }\n            ]\n          }\n        },\n        {\n          \"bool\": {\n            \"must_not\": [\n              {\n                \"bool\": {\n                  \"should\": [\n                    {\n                      \"wildcard\": {\n                        \"ParentImage\": {\n                          \"value\": \"*\\\\\\\\explorer.exe*\"\n                        }\n                      }\n                    },\n                    {\n                      \"wildcard\": {\n                        \"ParentImage\": {\n                          \"value\": \"*\\\\\\\\services.exe*\"\n                        }\n                      }\n                    }\n                  ],\n                  \"minimum_should_match\": 1\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  }\n}",
+  "avisos": [
+    "`Image|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado",
+    "`ParentImage|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado",
+    "`ParentImage|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado"
+  ]
+}

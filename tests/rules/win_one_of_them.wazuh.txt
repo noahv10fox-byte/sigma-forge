@@ -1,0 +1,11 @@
+regla: Mimikatz Or Rubeus Execution (2d6f8b41-9c37-4e05-8a7b-1f4d9c3e5a19)
+objetivo: wazuh
+consulta:
+<group name="sigma,">
+  <rule id="102357" level="12">
+    <field name="win.eventdata.CommandLine" type="pcre2">(?:Invoke-Mimikatz|Rubeus\.exe)</field>
+    <description>Sigma: Mimikatz Or Rubeus Execution</description>
+  </rule>
+</group>
+
+avisos: ninguno

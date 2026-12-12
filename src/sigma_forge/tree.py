@@ -16,6 +16,27 @@ from .condition import And, Cond, ConditionError, Negate, Of, Ref, parse_conditi
 #: Modifiers this project translates. Everything else is reported as a warning.
 SUPPORTED_MODIFIERS = frozenset({"contains", "startswith", "endswith", "re", "all"})
 
+#: Modifiers that Sigma allows and this project names on purpose when it skips them.
+UNSUPPORTED_MODIFIERS = frozenset(
+    {
+        "base64",
+        "base64offset",
+        "cidr",
+        "exists",
+        "expand",
+        "fieldref",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "utf16",
+        "utf16be",
+        "utf16le",
+        "wide",
+        "windash",
+    }
+)
+
 Scalar = str | int | float | bool
 
 
@@ -150,6 +171,12 @@ def _build_selection(name: str, value: Any, warn: list[str]) -> Node | None:
 
 
 def _build_keyword(name: str, warn: list[str]) -> None:
+    if name == "keywords":
+        warn.append(
+            "`detection.keywords` busca texto sin campo; ningún objetivo lo expresa igual, "
+            "así que se omite y hay que añadirlo a mano"
+        )
+        return
     warn.append(
         f"la selección `{name}` busca una palabra clave sin campo; "
         "no la traduzco porque no hay campo al que aplicarla"
@@ -175,13 +202,27 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
     unknown = sorted({modifier for modifier in modifiers if modifier not in SUPPORTED_MODIFIERS})
     if unknown:
         listed = "|".join(unknown)
+        hint = (
+            " (`base64` obligaría a codificar el valor en cada destino)"
+            if any(modifier.startswith("base64") for modifier in unknown)
+            else ""
+        )
         warn.append(
-            f"la selección `{name}` usa modificadores no soportados (`{listed}`); "
+            f"la selección `{name}` usa modificadores que no traduzco (`{listed}`){hint}; "
             f"la cláusula `{field}` se omite"
         )
         return None
 
-    op = next((modifier for modifier in modifiers if modifier != "all"), "eq")
+    operators = [modifier for modifier in modifiers if modifier != "all"]
+    if len(set(operators)) > 1:
+        listed = "|".join(operators)
+        warn.append(
+            f"la selección `{name}` combina varios operadores en `{field}` (`{listed}`); "
+            "no la traduzco porque el orden cambia el resultado"
+        )
+        return None
+
+    op = operators[0] if operators else "eq"
     items = value if isinstance(value, list) else [value]
     clauses = tuple(Clause(field, op, item) for item in items if _is_scalar(item))
     if not clauses:

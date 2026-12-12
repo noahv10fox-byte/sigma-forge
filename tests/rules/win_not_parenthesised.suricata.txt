@@ -1,0 +1,12 @@
+regla: Cmd Spawned Outside Known Parents (9b4e7a12-5d83-4c60-b1f9-7a2c5e8d3f20)
+objetivo: suricata
+consulta:
+alert tcp any any -> any any (msg:"Sigma: Cmd Spawned Outside Known Parents" content:"4688"; content:"\cmd.exe"; sid:16772151; rev:1;)
+
+avisos:
+  - Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada
+  - el campo `EventID` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo
+  - `EventID` se compara como bytes en el flujo; la igualdad de Sigma no se conserva al cien por cien
+  - el campo `Image` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo
+  - `Image|endswith` no se puede anclar al final en Suricata: queda una coincidencia parcial
+  - cláusula no traducible a Suricata: negación de un grupo: Suricata no la expresa en una firma

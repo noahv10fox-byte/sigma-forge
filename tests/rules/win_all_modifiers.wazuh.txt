@@ -1,0 +1,16 @@
+regla: PowerShell With Encoded Flag And Windows Path (5f8c2d07-6a19-4b83-9e42-8d1b3f7a6c21)
+objetivo: wazuh
+consulta:
+<group name="sigma,">
+  <rule id="102631" level="10">
+    <field name="win.eventdata.CommandLine" type="pcre2">powershell</field>
+    <field name="win.eventdata.CommandLine" type="pcre2">-enc</field>
+    <field name="win.eventdata.Image" type="pcre2">\\system32\\WindowsPowerShell\\v1\.0\\powershell\.exe$</field>
+    <field name="win.eventdata.Image" type="pcre2">\\System32\\WindowsPowerShell\\v1\.0\\powershell\.exe$</field>
+    <description>Sigma: PowerShell With Encoded Flag And Windows Path</description>
+  </rule>
+</group>
+
+avisos:
+  - hay más de una condición sobre `win.eventdata.CommandLine`; Wazuh puede necesitar fusionarlas
+  - hay más de una condición sobre `win.eventdata.Image`; Wazuh puede necesitar fusionarlas

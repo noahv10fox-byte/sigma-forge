@@ -1,0 +1,23 @@
+title: PowerShell With Encoded Flag And Windows Path
+id: 5f8c2d07-6a19-4b83-9e42-8d1b3f7a6c21
+status: test
+description: Combinaciones `contains|all` y `endswith|all` sobre la línea de comandos y la imagen.
+author: sigma-forge
+date: 2026/12/12
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection_contains:
+    CommandLine|contains|all:
+      - powershell
+      - -enc
+  selection_endswith:
+    Image|endswith|all:
+      - \system32\WindowsPowerShell\v1.0\powershell.exe
+      - \System32\WindowsPowerShell\v1.0\powershell.exe
+  condition: all of selection_*
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.001

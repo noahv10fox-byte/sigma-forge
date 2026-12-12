@@ -37,7 +37,7 @@ def golden_with_path(path: Path, rule: Path) -> str:
 
 
 def test_corpus_size() -> None:
-    assert len(VALID_RULES) == 10
+    assert len(VALID_RULES) == 15
     assert len(NEGATIVE_RULES) >= 5
 
 

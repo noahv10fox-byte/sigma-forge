@@ -1,0 +1,61 @@
+regla: Cmd Spawned Outside Known Parents (9b4e7a12-5d83-4c60-b1f9-7a2c5e8d3f20)
+objetivo: elastic
+consulta:
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "EventID": 4688
+                }
+              },
+              {
+                "wildcard": {
+                  "Image": {
+                    "value": "*\\\\cmd.exe"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "bool": {
+            "must_not": [
+              {
+                "bool": {
+                  "should": [
+                    {
+                      "wildcard": {
+                        "ParentImage": {
+                          "value": "*\\\\explorer.exe*"
+                        }
+                      }
+                    },
+                    {
+                      "wildcard": {
+                        "ParentImage": {
+                          "value": "*\\\\services.exe*"
+                        }
+                      }
+                    }
+                  ],
+                  "minimum_should_match": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
+
+avisos:
+  - `Image|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado
+  - `ParentImage|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado
+  - `ParentImage|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado

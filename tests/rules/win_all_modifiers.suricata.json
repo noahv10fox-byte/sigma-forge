@@ -1,0 +1,17 @@
+{
+  "regla": {
+    "titulo": "PowerShell With Encoded Flag And Windows Path",
+    "id": "5f8c2d07-6a19-4b83-9e42-8d1b3f7a6c21"
+  },
+  "objetivo": "suricata",
+  "consulta": "alert tcp any any -> any any (msg:\"Sigma: PowerShell With Encoded Flag And Windows Path\" content:\"powershell\"; content:\"-enc\"; content:\"\\system32\\WindowsPowerShell\\v1.0\\powershell.exe\"; content:\"\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\"; sid:1062631; rev:1;)",
+  "avisos": [
+    "Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada",
+    "el campo `CommandLine` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo",
+    "el campo `CommandLine` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo",
+    "el campo `Image` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo",
+    "`Image|endswith` no se puede anclar al final en Suricata: queda una coincidencia parcial",
+    "el campo `Image` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo",
+    "`Image|endswith` no se puede anclar al final en Suricata: queda una coincidencia parcial"
+  ]
+}

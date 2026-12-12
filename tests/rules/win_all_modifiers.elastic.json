@@ -1,0 +1,14 @@
+{
+  "regla": {
+    "titulo": "PowerShell With Encoded Flag And Windows Path",
+    "id": "5f8c2d07-6a19-4b83-9e42-8d1b3f7a6c21"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"bool\": {\n      \"filter\": [\n        {\n          \"bool\": {\n            \"filter\": [\n              {\n                \"wildcard\": {\n                  \"CommandLine\": {\n                    \"value\": \"*powershell*\"\n                  }\n                }\n              },\n              {\n                \"wildcard\": {\n                  \"CommandLine\": {\n                    \"value\": \"*-enc*\"\n                  }\n                }\n              }\n            ]\n          }\n        },\n        {\n          \"bool\": {\n            \"filter\": [\n              {\n                \"wildcard\": {\n                  \"Image\": {\n                    \"value\": \"*\\\\\\\\system32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\"\n                  }\n                }\n              },\n              {\n                \"wildcard\": {\n                  \"Image\": {\n                    \"value\": \"*\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\"\n                  }\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  }\n}",
+  "avisos": [
+    "`CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado",
+    "`CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado",
+    "`Image|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado",
+    "`Image|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado"
+  ]
+}

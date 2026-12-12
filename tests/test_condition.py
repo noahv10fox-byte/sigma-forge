@@ -118,7 +118,73 @@ def test_unsupported_modifier_is_reported() -> None:
     rule = {"detection": {"selection": {"A|exists": True}, "condition": "selection"}}
     tree, warn = _tree(rule)
     assert tree is None
-    assert any("no soportados" in message for message in warn)
+    assert any("no traduzco" in message for message in warn)
+
+
+def test_base64_modifier_is_reported_by_name() -> None:
+    rule = {"detection": {"selection": {"A|base64": "SQBFAFgA"}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree is None
+    assert any("base64" in message and "codificar" in message for message in warn)
+
+
+def test_keywords_selection_is_reported() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A": 1},
+            "keywords": ["mimikatz"],
+            "condition": "selection and keywords",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert tree == Clause("A", "eq", 1)
+    assert any("detection.keywords" in message for message in warn)
+
+
+def test_combined_operators_are_reported() -> None:
+    rule = {"detection": {"selection": {"A|contains|startswith": "x"}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree is None
+    assert any("combina varios operadores" in message for message in warn)
+
+
+def test_contains_all_is_one_and_group() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A|contains|all": ["x", "y"]},
+            "condition": "selection",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert tree == AllOf((Clause("A", "contains", "x"), Clause("A", "contains", "y")))
+    assert warn == []
+
+
+def test_endswith_all_is_one_and_group() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A|endswith|all": ["\\a.exe", "\\b.exe"]},
+            "condition": "selection",
+        }
+    }
+    tree, _ = _tree(rule)
+    assert tree == AllOf((Clause("A", "endswith", "\\a.exe"), Clause("A", "endswith", "\\b.exe")))
+
+
+def test_negated_group() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A": 1},
+            "filter_a": {"B": 2},
+            "filter_b": {"C": 3},
+            "condition": "selection and not (filter_a or filter_b)",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert tree == AllOf(
+        (Clause("A", "eq", 1), Not(AnyOf((Clause("B", "eq", 2), Clause("C", "eq", 3)))))
+    )
+    assert warn == []
 
 
 def test_missing_selection_in_condition_is_dropped_with_warning() -> None:

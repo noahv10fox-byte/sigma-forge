@@ -9,7 +9,7 @@ from typing import Any
 
 from . import __version__
 from .load import RuleFileError, read_yaml
-from .problems import Problem, has_errors
+from .problems import NOT_TRANSLATABLE, Problem, has_errors
 from .targets import TARGETS
 from .translate import Conversion, convert
 from .validate import validate_rule
@@ -115,8 +115,11 @@ def _cmd_convert(path: str, target: str, output_format: str, strict: bool) -> in
         return EXIT_INVALID
 
     conversion = convert(doc, target)
+    # The translator explains these omissions again, with the target details.
     warnings_from_validation = [
-        problem.message for problem in problems if problem.severity == "aviso"
+        problem.message
+        for problem in problems
+        if problem.severity == "aviso" and problem.code != NOT_TRANSLATABLE
     ]
     conversion.warnings[:0] = warnings_from_validation
 

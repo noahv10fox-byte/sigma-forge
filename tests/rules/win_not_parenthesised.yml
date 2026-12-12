@@ -1,0 +1,22 @@
+title: Cmd Spawned Outside Known Parents
+id: 9b4e7a12-5d83-4c60-b1f9-7a2c5e8d3f20
+status: test
+description: cmd.exe lanzado desde un proceso que no es explorer ni services.
+author: sigma-forge
+date: 2026/12/12
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4688
+    Image|endswith: \cmd.exe
+  filter_explorer:
+    ParentImage|contains: \explorer.exe
+  filter_services:
+    ParentImage|contains: \services.exe
+  condition: selection and not (filter_explorer or filter_services)
+level: medium
+tags:
+  - attack.execution
+  - attack.t1059.003

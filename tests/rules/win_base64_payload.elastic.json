@@ -1,0 +1,13 @@
+{
+  "regla": {
+    "titulo": "PowerShell With Base64 Encoded Payload",
+    "id": "8a3d9e60-1f74-4c25-8b19-6e5a2d0c7b22"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"wildcard\": {\n      \"Image\": {\n        \"value\": \"*\\\\\\\\powershell.exe\"\n      }\n    }\n  }\n}",
+  "avisos": [
+    "la selección `selection_payload` usa modificadores que no traduzco (`base64`) (`base64` obligaría a codificar el valor en cada destino); la cláusula `CommandLine` se omite",
+    "una parte de la condición se omite porque no se pudo traducir",
+    "`Image|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado"
+  ]
+}
