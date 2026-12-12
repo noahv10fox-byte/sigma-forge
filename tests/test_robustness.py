@@ -111,17 +111,31 @@ def test_file_that_disappears_between_stat_and_read(
     assert_clean_failure(code, out, err, "no encuentro el fichero")
 
 
-def test_generic_os_error(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    path = tmp_path / "raro.yml"
-    path.write_text("title: x\n", encoding="utf-8")
+def test_unreadable_file_on_posix(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     if os.name == "nt":
-        pytest.skip("en Windows no hay una ruta que provoque un OSError genérico")
+        pytest.skip("en Windows chmod no quita el permiso de lectura")
+    path = tmp_path / "sin_permiso_real.yml"
+    path.write_text("title: x\n", encoding="utf-8")
     path.chmod(0o000)
     try:
         code, out, err = run(["validate", str(path)], capsys)
-        assert_clean_failure(code, out, err, "no puedo leer")
+        assert_clean_failure(code, out, err, "no tengo permiso")
     finally:
         path.chmod(0o644)
+
+
+def test_generic_os_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "raro.yml"
+    path.write_text("title: x\n", encoding="utf-8")
+
+    def broken(self: Path, *args: object, **kwargs: object) -> str:
+        raise OSError(5, "Input/output error", str(self))
+
+    monkeypatch.setattr(Path, "read_text", broken)
+    code, out, err = run(["validate", str(path)], capsys)
+    assert_clean_failure(code, out, err, "no puedo leer")
 
 
 def test_invalid_utf8_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
