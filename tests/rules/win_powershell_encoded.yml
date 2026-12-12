@@ -1,0 +1,20 @@
+title: PowerShell Encoded Command Execution
+id: 7a1c3f88-0d52-49ee-9b7a-2e5f1c8d3a05
+status: test
+description: Bloque de PowerShell con un comando codificado en base64, sin el filtro de scripts internos.
+author: sigma-forge
+date: 2026/12/12
+logsource:
+  product: windows
+  service: powershell
+detection:
+  selection:
+    EventID: 4104
+    ScriptBlockText|contains: -EncodedCommand
+  filter_internal:
+    ScriptBlockText|contains: '-EncodedCommand -NoProfile -File'
+  condition: selection and not filter_internal
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.001

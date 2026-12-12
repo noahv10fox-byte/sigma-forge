@@ -1,0 +1,15 @@
+regla: Suspicious Scanner User Agent (1f6d2a94-8e37-4b05-a7c2-5d3e9b0f4c09)
+objetivo: elastic
+consulta:
+{
+  "query": {
+    "regexp": {
+      "c-useragent": {
+        "value": "^(?i)(sqlmap|nikto|nmap)"
+      }
+    }
+  }
+}
+
+avisos:
+  - `c-useragent|re` se traduce a `regexp`; el coste es mayor que un `term`

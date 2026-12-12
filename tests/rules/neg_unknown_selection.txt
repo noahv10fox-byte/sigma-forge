@@ -1,0 +1,2 @@
+No válida: {regla}
+  error: `condition` hace referencia a una selección que no existe: `missing_selection`

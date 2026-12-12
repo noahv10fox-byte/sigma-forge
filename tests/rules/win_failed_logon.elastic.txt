@@ -1,0 +1,23 @@
+regla: Failed Logon With Network Logon Type (8f2b1c1e-4b7a-4f0d-9a3f-0d2e6f5b1a01)
+objetivo: elastic
+consulta:
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "term": {
+            "EventID": 4625
+          }
+        },
+        {
+          "term": {
+            "LogonType": 3
+          }
+        }
+      ]
+    }
+  }
+}
+
+avisos: ninguno

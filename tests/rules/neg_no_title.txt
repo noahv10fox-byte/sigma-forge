@@ -1,0 +1,2 @@
+No válida: {regla}
+  error: falta el campo obligatorio `title`

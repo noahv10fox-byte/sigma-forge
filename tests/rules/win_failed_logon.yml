@@ -1,0 +1,17 @@
+title: Failed Logon With Network Logon Type
+id: 8f2b1c1e-4b7a-4f0d-9a3f-0d2e6f5b1a01
+status: test
+description: Fallo de inicio de sesión con tipo de logon de red en Windows.
+author: sigma-forge
+date: 2026/12/12
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4625
+    LogonType: 3
+  condition: selection
+level: high
+tags:
+  - attack.credential_access

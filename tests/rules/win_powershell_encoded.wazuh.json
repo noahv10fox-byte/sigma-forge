@@ -1,0 +1,11 @@
+{
+  "regla": {
+    "titulo": "PowerShell Encoded Command Execution",
+    "id": "7a1c3f88-0d52-49ee-9b7a-2e5f1c8d3a05"
+  },
+  "objetivo": "wazuh",
+  "consulta": "<group name=\"sigma,\">\n  <rule id=\"118246\" level=\"10\">\n    <field name=\"win.eventdata.EventID\" type=\"pcre2\">^4104$</field>\n    <field name=\"win.eventdata.ScriptBlockText\" type=\"pcre2\">-EncodedCommand</field>\n    <field name=\"win.eventdata.ScriptBlockText\" type=\"pcre2\" negate=\"yes\">-EncodedCommand -NoProfile -File</field>\n    <description>Sigma: PowerShell Encoded Command Execution</description>\n  </rule>\n</group>",
+  "avisos": [
+    "hay más de una condición sobre `win.eventdata.ScriptBlockText`; Wazuh puede necesitar fusionarlas"
+  ]
+}

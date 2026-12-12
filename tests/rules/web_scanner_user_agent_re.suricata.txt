@@ -1,0 +1,7 @@
+regla: Suspicious Scanner User Agent (1f6d2a94-8e37-4b05-a7c2-5d3e9b0f4c09)
+objetivo: suricata
+consulta:
+alert http any any -> any any (msg:"Sigma: Suspicious Scanner User Agent" pcre:"/^(?i)(sqlmap|nikto|nmap)/"; http.user_agent; sid:6873784; rev:1;)
+
+avisos:
+  - Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada

@@ -1,0 +1,15 @@
+regla: DNS Query For Suspicious TLD (b41f0a77-2e63-4b1d-a5c9-1f8e3d7c2b03)
+objetivo: elastic
+consulta:
+{
+  "query": {
+    "wildcard": {
+      "query": {
+        "value": "*.top"
+      }
+    }
+  }
+}
+
+avisos:
+  - `query|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado

@@ -1,0 +1,11 @@
+{
+  "regla": {
+    "titulo": "Suspicious Scanner User Agent",
+    "id": "1f6d2a94-8e37-4b05-a7c2-5d3e9b0f4c09"
+  },
+  "objetivo": "wazuh",
+  "consulta": "<group name=\"sigma,\">\n  <rule id=\"113784\" level=\"6\">\n    <field name=\"c-useragent\" type=\"pcre2\">^(?i)(sqlmap|nikto|nmap)</field>\n    <description>Sigma: Suspicious Scanner User Agent</description>\n  </rule>\n</group>",
+  "avisos": [
+    "el logsource no es de Windows: los campos no se mapean al árbol de eventos de Wazuh, se usan tal cual y conviene revisarlos"
+  ]
+}

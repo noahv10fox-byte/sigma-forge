@@ -1,0 +1,10 @@
+regla: PowerShell Hidden Window With Encoded Command (4b0e8c26-3a97-4f1b-9d68-8e2c5a7b3d10)
+objetivo: suricata
+consulta:
+alert tcp any any -> any any (msg:"Sigma: PowerShell Hidden Window With Encoded Command" content:"powershell"; content:"-enc"; content:"-w hidden"; sid:4361626; rev:1;)
+
+avisos:
+  - Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada
+  - el campo `CommandLine` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo
+  - el campo `CommandLine` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo
+  - el campo `CommandLine` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo

@@ -1,0 +1,9 @@
+title: Rule With Invalid Operator
+id: 4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f15
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID|fuzzy: 4625
+  condition: selection

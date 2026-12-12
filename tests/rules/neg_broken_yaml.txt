@@ -1,0 +1,1 @@
+error: YAML no válido en `{regla}` (línea 8): expected <block end>, but found '<block mapping start>'

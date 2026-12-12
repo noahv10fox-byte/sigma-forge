@@ -1,0 +1,9 @@
+{
+  "regla": {
+    "titulo": "Kerberoasting Service Ticket With RC4",
+    "id": "e8b3c750-12d6-4a89-9f34-6c5b0d8e2a08"
+  },
+  "objetivo": "wazuh",
+  "consulta": "<group name=\"sigma,\">\n  <rule id=\"109089\" level=\"10\">\n    <field name=\"win.eventdata.EventID\" type=\"pcre2\">^4769$</field>\n    <field name=\"win.eventdata.TicketEncryptionType\" type=\"pcre2\">^0x17$</field>\n    <field name=\"win.eventdata.ServiceName\" type=\"pcre2\">\\$$</field>\n    <description>Sigma: Kerberoasting Service Ticket With RC4</description>\n  </rule>\n</group>",
+  "avisos": []
+}

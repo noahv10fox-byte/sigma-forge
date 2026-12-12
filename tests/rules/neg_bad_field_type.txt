@@ -1,0 +1,2 @@
+No válida: {regla}
+  error: la cláusula `EventID` de la selección `selection` tiene un tipo de valor no válido: dict

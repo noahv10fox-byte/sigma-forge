@@ -1,0 +1,9 @@
+{
+  "regla": {
+    "titulo": "Failed Logon With Network Logon Type",
+    "id": "8f2b1c1e-4b7a-4f0d-9a3f-0d2e6f5b1a01"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"bool\": {\n      \"filter\": [\n        {\n          \"term\": {\n            \"EventID\": 4625\n          }\n        },\n        {\n          \"term\": {\n            \"LogonType\": 3\n          }\n        }\n      ]\n    }\n  }\n}",
+  "avisos": []
+}

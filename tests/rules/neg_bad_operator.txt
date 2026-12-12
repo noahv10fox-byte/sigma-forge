@@ -1,0 +1,2 @@
+No válida: {regla}
+  error: operador no válido en la selección `selection`: `EventID|fuzzy` (válidos: contains, startswith, endswith, re, all)

@@ -1,0 +1,13 @@
+regla: Web Request To Known Command And Control Gate (5d9e2b30-7f18-4a62-b3d5-9c0a4e6f8d04)
+objetivo: wazuh
+consulta:
+<group name="sigma,">
+  <rule id="112208" level="10">
+    <field name="c-uri" type="pcre2">/gate\.php</field>
+    <field name="c-useragent" type="pcre2">python-requests</field>
+    <description>Sigma: Web Request To Known Command And Control Gate</description>
+  </rule>
+</group>
+
+avisos:
+  - el logsource no es de Windows: los campos no se mapean al árbol de eventos de Wazuh, se usan tal cual y conviene revisarlos

@@ -1,0 +1,11 @@
+regla: PowerShell Encoded Command Execution (7a1c3f88-0d52-49ee-9b7a-2e5f1c8d3a05)
+objetivo: suricata
+consulta:
+alert tcp any any -> any any (msg:"Sigma: PowerShell Encoded Command Execution" content:"4104"; content:"-EncodedCommand"; content:!"-EncodedCommand -NoProfile -File"; sid:17738246; rev:1;)
+
+avisos:
+  - Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada
+  - el campo `EventID` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo
+  - `EventID` se compara como bytes en el flujo; la igualdad de Sigma no se conserva al cien por cien
+  - el campo `ScriptBlockText` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo
+  - el campo `ScriptBlockText` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo

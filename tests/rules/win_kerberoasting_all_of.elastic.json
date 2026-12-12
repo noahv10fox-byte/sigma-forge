@@ -1,0 +1,11 @@
+{
+  "regla": {
+    "titulo": "Kerberoasting Service Ticket With RC4",
+    "id": "e8b3c750-12d6-4a89-9f34-6c5b0d8e2a08"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"bool\": {\n      \"filter\": [\n        {\n          \"term\": {\n            \"EventID\": 4769\n          }\n        },\n        {\n          \"term\": {\n            \"TicketEncryptionType\": \"0x17\"\n          }\n        },\n        {\n          \"wildcard\": {\n            \"ServiceName\": {\n              \"value\": \"*$\"\n            }\n          }\n        }\n      ]\n    }\n  }\n}",
+  "avisos": [
+    "`ServiceName|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado"
+  ]
+}

@@ -1,0 +1,8 @@
+title: Rule Without Condition
+id: 3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e14
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4625

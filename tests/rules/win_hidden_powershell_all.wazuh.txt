@@ -1,0 +1,14 @@
+regla: PowerShell Hidden Window With Encoded Command (4b0e8c26-3a97-4f1b-9d68-8e2c5a7b3d10)
+objetivo: wazuh
+consulta:
+<group name="sigma,">
+  <rule id="101626" level="10">
+    <field name="win.eventdata.CommandLine" type="pcre2">powershell</field>
+    <field name="win.eventdata.CommandLine" type="pcre2">-enc</field>
+    <field name="win.eventdata.CommandLine" type="pcre2">-w hidden</field>
+    <description>Sigma: PowerShell Hidden Window With Encoded Command</description>
+  </rule>
+</group>
+
+avisos:
+  - hay más de una condición sobre `win.eventdata.CommandLine`; Wazuh puede necesitar fusionarlas

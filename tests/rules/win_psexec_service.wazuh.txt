@@ -1,0 +1,12 @@
+regla: PsExec Service Installed (3c7d5e21-9a44-4c8b-8f16-6b2c9d0e4a02)
+objetivo: wazuh
+consulta:
+<group name="sigma,">
+  <rule id="107611" level="12">
+    <field name="win.eventdata.EventID" type="pcre2">(?:^7045$|^4697$)</field>
+    <field name="win.eventdata.Image" type="pcre2">\\psexec\.exe$</field>
+    <description>Sigma: PsExec Service Installed</description>
+  </rule>
+</group>
+
+avisos: ninguno

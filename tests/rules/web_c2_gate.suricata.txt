@@ -1,0 +1,7 @@
+regla: Web Request To Known Command And Control Gate (5d9e2b30-7f18-4a62-b3d5-9c0a4e6f8d04)
+objetivo: suricata
+consulta:
+alert http any any -> any any (msg:"Sigma: Web Request To Known Command And Control Gate" content:"/gate.php"; http.uri; content:"python-requests"; http.user_agent; sid:15192208; rev:1;)
+
+avisos:
+  - Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada

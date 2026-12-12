@@ -1,0 +1,29 @@
+regla: Web Request To Known Command And Control Gate (5d9e2b30-7f18-4a62-b3d5-9c0a4e6f8d04)
+objetivo: elastic
+consulta:
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "wildcard": {
+            "c-uri": {
+              "value": "*/gate.php*"
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "c-useragent": {
+              "value": "*python-requests*"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+
+avisos:
+  - `c-uri|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado
+  - `c-useragent|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado

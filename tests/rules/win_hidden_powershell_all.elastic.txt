@@ -1,0 +1,37 @@
+regla: PowerShell Hidden Window With Encoded Command (4b0e8c26-3a97-4f1b-9d68-8e2c5a7b3d10)
+objetivo: elastic
+consulta:
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "wildcard": {
+            "CommandLine": {
+              "value": "*powershell*"
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "CommandLine": {
+              "value": "*-enc*"
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "CommandLine": {
+              "value": "*-w hidden*"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+
+avisos:
+  - `CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado
+  - `CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado
+  - `CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado

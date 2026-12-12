@@ -1,0 +1,11 @@
+{
+  "regla": {
+    "titulo": "PowerShell Hidden Window With Encoded Command",
+    "id": "4b0e8c26-3a97-4f1b-9d68-8e2c5a7b3d10"
+  },
+  "objetivo": "wazuh",
+  "consulta": "<group name=\"sigma,\">\n  <rule id=\"101626\" level=\"10\">\n    <field name=\"win.eventdata.CommandLine\" type=\"pcre2\">powershell</field>\n    <field name=\"win.eventdata.CommandLine\" type=\"pcre2\">-enc</field>\n    <field name=\"win.eventdata.CommandLine\" type=\"pcre2\">-w hidden</field>\n    <description>Sigma: PowerShell Hidden Window With Encoded Command</description>\n  </rule>\n</group>",
+  "avisos": [
+    "hay más de una condición sobre `win.eventdata.CommandLine`; Wazuh puede necesitar fusionarlas"
+  ]
+}

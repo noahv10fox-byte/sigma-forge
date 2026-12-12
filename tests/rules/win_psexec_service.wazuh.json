@@ -1,0 +1,9 @@
+{
+  "regla": {
+    "titulo": "PsExec Service Installed",
+    "id": "3c7d5e21-9a44-4c8b-8f16-6b2c9d0e4a02"
+  },
+  "objetivo": "wazuh",
+  "consulta": "<group name=\"sigma,\">\n  <rule id=\"107611\" level=\"12\">\n    <field name=\"win.eventdata.EventID\" type=\"pcre2\">(?:^7045$|^4697$)</field>\n    <field name=\"win.eventdata.Image\" type=\"pcre2\">\\\\psexec\\.exe$</field>\n    <description>Sigma: PsExec Service Installed</description>\n  </rule>\n</group>",
+  "avisos": []
+}

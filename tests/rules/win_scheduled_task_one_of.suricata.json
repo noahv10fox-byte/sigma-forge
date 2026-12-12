@@ -1,0 +1,13 @@
+{
+  "regla": {
+    "titulo": "Suspicious Scheduled Task Creation",
+    "id": "c2f8a417-6b93-4d0e-8c51-4a9d7e2b6f07"
+  },
+  "objetivo": "suricata",
+  "consulta": "# alert tcp any any -> any any (msg:\"Sigma: Suspicious Scheduled Task Creation\" sid:6158094; rev:1;)",
+  "avisos": [
+    "Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada",
+    "cláusula no traducible a Suricata: OR: Suricata une las opciones de una firma con AND; un OR necesita varias firmas",
+    "la firma queda desactivada (comentada) porque no tiene condiciones traducibles; escríbela a mano"
+  ]
+}

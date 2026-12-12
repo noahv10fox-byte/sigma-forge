@@ -1,0 +1,21 @@
+title: Kerberoasting Service Ticket With RC4
+id: e8b3c750-12d6-4a89-9f34-6c5b0d8e2a08
+status: test
+description: Servicio Kerberos solicitado con cifrado RC4, patrón habitual de Kerberoasting.
+author: sigma-forge
+date: 2026/12/12
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_event:
+    EventID: 4769
+  selection_encryption:
+    TicketEncryptionType: '0x17'
+  selection_service:
+    ServiceName|endswith: $
+  condition: all of selection_*
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1558.003

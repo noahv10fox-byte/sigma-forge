@@ -1,0 +1,13 @@
+title: DNS Query For Suspicious TLD
+id: b41f0a77-2e63-4b1d-a5c9-1f8e3d7c2b03
+status: test
+description: Consulta DNS a un dominio de primer nivel asociado a abuso.
+author: sigma-forge
+date: 2026/12/12
+logsource:
+  category: dns
+detection:
+  selection:
+    query|endswith: .top
+  condition: selection
+level: medium

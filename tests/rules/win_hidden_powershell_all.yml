@@ -1,0 +1,20 @@
+title: PowerShell Hidden Window With Encoded Command
+id: 4b0e8c26-3a97-4f1b-9d68-8e2c5a7b3d10
+status: test
+description: Línea de comandos con todas las marcas habituales de un lanzamiento oculto de PowerShell.
+author: sigma-forge
+date: 2026/12/12
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    CommandLine|contains|all:
+      - powershell
+      - -enc
+      - -w hidden
+  condition: selection
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1059.001

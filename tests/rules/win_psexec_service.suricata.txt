@@ -1,0 +1,10 @@
+regla: PsExec Service Installed (3c7d5e21-9a44-4c8b-8f16-6b2c9d0e4a02)
+objetivo: suricata
+consulta:
+alert tcp any any -> any any (msg:"Sigma: PsExec Service Installed" content:"\psexec.exe"; sid:16447611; rev:1;)
+
+avisos:
+  - Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada
+  - cláusula no traducible a Suricata: OR: Suricata une las opciones de una firma con AND; un OR necesita varias firmas
+  - el campo `Image` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo
+  - `Image|endswith` no se puede anclar al final en Suricata: queda una coincidencia parcial

@@ -1,0 +1,46 @@
+regla: PowerShell Encoded Command Execution (7a1c3f88-0d52-49ee-9b7a-2e5f1c8d3a05)
+objetivo: elastic
+consulta:
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "EventID": 4104
+                }
+              },
+              {
+                "wildcard": {
+                  "ScriptBlockText": {
+                    "value": "*-EncodedCommand*"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "bool": {
+            "must_not": [
+              {
+                "wildcard": {
+                  "ScriptBlockText": {
+                    "value": "*-EncodedCommand -NoProfile -File*"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
+
+avisos:
+  - `ScriptBlockText|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado
+  - `ScriptBlockText|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado

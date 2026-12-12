@@ -1,0 +1,169 @@
+"""Unit tests for the condition parser and the rule tree."""
+
+from __future__ import annotations
+
+import pytest
+
+from sigma_forge.condition import (
+    And,
+    ConditionError,
+    Negate,
+    Of,
+    Or,
+    Ref,
+    parse_condition,
+    references,
+)
+from sigma_forge.tree import AllOf, AnyOf, Clause, Not, build_tree
+
+
+def test_single_reference() -> None:
+    assert parse_condition("selection") == Ref("selection")
+
+
+def test_and_or_precedence() -> None:
+    parsed = parse_condition("a and b or c")
+    assert parsed == Or(And(Ref("a"), Ref("b")), Ref("c"))
+
+
+def test_parentheses_and_not() -> None:
+    parsed = parse_condition("not (a or b) and c")
+    assert parsed == And(Negate(Or(Ref("a"), Ref("b"))), Ref("c"))
+
+
+def test_one_of_and_all_of() -> None:
+    assert parse_condition("1 of selection_*") == Of("one", "selection_*")
+    assert parse_condition("all of them") == Of("all", "them")
+
+
+def test_keywords_are_case_insensitive() -> None:
+    assert parse_condition("A AND NOT B") == And(Ref("A"), Negate(Ref("B")))
+
+
+@pytest.mark.parametrize(
+    ("text", "fragment"),
+    [
+        ("", "vacía"),
+        ("selection and", "esperaba un nombre de selección"),
+        ("(selection", "falta un `)`"),
+        ("1 selection", "`1` solo se admite"),
+        ("all selection", "`all` solo se admite"),
+        ("1 of", "`of` necesita"),
+        ("help me", "token inesperado"),
+        ("selection selection", "token inesperado"),
+    ],
+)
+def test_rejects_bad_conditions(text: str, fragment: str) -> None:
+    with pytest.raises(ConditionError) as excinfo:
+        parse_condition(text)
+    assert fragment in str(excinfo.value)
+
+
+def test_references_collects_every_name() -> None:
+    parsed = parse_condition("not a and (b or 1 of c*)")
+    assert references(parsed) == ["a", "b", "c*"]
+
+
+def _tree(rule: dict[str, object]) -> tuple[object, list[str]]:
+    warn: list[str] = []
+    tree = build_tree(rule, warn)
+    return tree, warn
+
+
+def test_them_expands_to_all_selections() -> None:
+    rule = {
+        "detection": {
+            "sel_a": {"A": 1},
+            "sel_b": {"B": 2},
+            "condition": "all of them",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert warn == []
+    assert tree == AllOf((Clause("A", "eq", 1), Clause("B", "eq", 2)))
+
+
+def test_one_of_them_builds_any_of() -> None:
+    rule = {
+        "detection": {
+            "sel_a": {"A": 1},
+            "sel_b": {"B": 2},
+            "condition": "1 of them",
+        }
+    }
+    tree, _ = _tree(rule)
+    assert isinstance(tree, AnyOf)
+
+
+def test_list_of_maps_is_any_of() -> None:
+    rule = {
+        "detection": {
+            "selection": [{"A": 1}, {"B": 2}],
+            "condition": "selection",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert isinstance(tree, AnyOf)
+    assert warn == []
+
+
+def test_keyword_selection_is_reported() -> None:
+    rule = {"detection": {"selection": "mimikatz", "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree is None
+    assert any("palabra clave" in message for message in warn)
+
+
+def test_unsupported_modifier_is_reported() -> None:
+    rule = {"detection": {"selection": {"A|exists": True}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree is None
+    assert any("no soportados" in message for message in warn)
+
+
+def test_missing_selection_in_condition_is_dropped_with_warning() -> None:
+    rule = {"detection": {"selection": {"A": 1}, "condition": "selection and missing"}}
+    tree, warn = _tree(rule)
+    assert tree == Clause("A", "eq", 1)
+    assert any("se omite" in message for message in warn)
+
+
+def test_negated_selection() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A": 1},
+            "filter": {"B": 2},
+            "condition": "selection and not filter",
+        }
+    }
+    tree, _ = _tree(rule)
+    assert tree == AllOf((Clause("A", "eq", 1), Not(Clause("B", "eq", 2))))
+
+
+def test_all_modifier_and_value_list() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A|contains|all": ["x", "y"]},
+            "condition": "selection",
+        }
+    }
+    tree, _ = _tree(rule)
+    assert isinstance(tree, AllOf)
+
+    rule = {"detection": {"selection": {"A": ["x", "y"]}, "condition": "selection"}}
+    tree, _ = _tree(rule)
+    assert isinstance(tree, AnyOf)
+
+
+def test_empty_selection_is_reported() -> None:
+    rule = {"detection": {"selection": [], "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree is None
+    assert any("vacía" in message for message in warn)
+
+
+def test_unparseable_condition_in_tree() -> None:
+    rule = {"detection": {"selection": {"A": 1}, "condition": "selection and"}}
+    tree, warn = _tree(rule)
+    assert tree is None
+    assert any("no puedo interpretar" in message for message in warn)

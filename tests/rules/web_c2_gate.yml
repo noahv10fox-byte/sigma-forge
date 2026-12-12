@@ -1,0 +1,16 @@
+title: Web Request To Known Command And Control Gate
+id: 5d9e2b30-7f18-4a62-b3d5-9c0a4e6f8d04
+status: test
+description: Petición web a un gate de C2 conocida con un cliente poco habitual.
+author: sigma-forge
+date: 2026/12/12
+logsource:
+  category: web
+detection:
+  selection:
+    c-uri|contains: /gate.php
+    c-useragent|contains: python-requests
+  condition: selection
+level: high
+tags:
+  - attack.command_and_control

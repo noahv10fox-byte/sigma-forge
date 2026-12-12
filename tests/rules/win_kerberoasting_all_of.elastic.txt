@@ -1,0 +1,31 @@
+regla: Kerberoasting Service Ticket With RC4 (e8b3c750-12d6-4a89-9f34-6c5b0d8e2a08)
+objetivo: elastic
+consulta:
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "term": {
+            "EventID": 4769
+          }
+        },
+        {
+          "term": {
+            "TicketEncryptionType": "0x17"
+          }
+        },
+        {
+          "wildcard": {
+            "ServiceName": {
+              "value": "*$"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+
+avisos:
+  - `ServiceName|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado

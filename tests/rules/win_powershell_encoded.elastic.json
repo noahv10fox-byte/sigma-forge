@@ -1,0 +1,12 @@
+{
+  "regla": {
+    "titulo": "PowerShell Encoded Command Execution",
+    "id": "7a1c3f88-0d52-49ee-9b7a-2e5f1c8d3a05"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"bool\": {\n      \"filter\": [\n        {\n          \"bool\": {\n            \"filter\": [\n              {\n                \"term\": {\n                  \"EventID\": 4104\n                }\n              },\n              {\n                \"wildcard\": {\n                  \"ScriptBlockText\": {\n                    \"value\": \"*-EncodedCommand*\"\n                  }\n                }\n              }\n            ]\n          }\n        },\n        {\n          \"bool\": {\n            \"must_not\": [\n              {\n                \"wildcard\": {\n                  \"ScriptBlockText\": {\n                    \"value\": \"*-EncodedCommand -NoProfile -File*\"\n                  }\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  }\n}",
+  "avisos": [
+    "`ScriptBlockText|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado",
+    "`ScriptBlockText|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado"
+  ]
+}

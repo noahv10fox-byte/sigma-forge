@@ -1,0 +1,17 @@
+{
+  "regla": {
+    "titulo": "Kerberoasting Service Ticket With RC4",
+    "id": "e8b3c750-12d6-4a89-9f34-6c5b0d8e2a08"
+  },
+  "objetivo": "suricata",
+  "consulta": "alert tcp any any -> any any (msg:\"Sigma: Kerberoasting Service Ticket With RC4\" content:\"4769\"; content:\"0x17\"; content:\"$\"; sid:17309089; rev:1;)",
+  "avisos": [
+    "Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada",
+    "el campo `EventID` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo",
+    "`EventID` se compara como bytes en el flujo; la igualdad de Sigma no se conserva al cien por cien",
+    "el campo `TicketEncryptionType` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo",
+    "`TicketEncryptionType` se compara como bytes en el flujo; la igualdad de Sigma no se conserva al cien por cien",
+    "el campo `ServiceName` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo",
+    "`ServiceName|endswith` no se puede anclar al final en Suricata: queda una coincidencia parcial"
+  ]
+}

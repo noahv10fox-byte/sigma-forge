@@ -1,0 +1,2 @@
+No válida: {regla}
+  error: falta `detection.condition`

@@ -1,0 +1,20 @@
+title: PsExec Service Installed
+id: 3c7d5e21-9a44-4c8b-8f16-6b2c9d0e4a02
+status: test
+description: Servicio instalado desde psexec.exe con un EventID de creación de servicio.
+author: sigma-forge
+date: 2026/12/12
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID:
+      - 7045
+      - 4697
+    Image|endswith: \psexec.exe
+  condition: selection
+level: critical
+tags:
+  - attack.execution
+  - attack.t1569.002

@@ -1,0 +1,14 @@
+regla: PowerShell Encoded Command Execution (7a1c3f88-0d52-49ee-9b7a-2e5f1c8d3a05)
+objetivo: wazuh
+consulta:
+<group name="sigma,">
+  <rule id="118246" level="10">
+    <field name="win.eventdata.EventID" type="pcre2">^4104$</field>
+    <field name="win.eventdata.ScriptBlockText" type="pcre2">-EncodedCommand</field>
+    <field name="win.eventdata.ScriptBlockText" type="pcre2" negate="yes">-EncodedCommand -NoProfile -File</field>
+    <description>Sigma: PowerShell Encoded Command Execution</description>
+  </rule>
+</group>
+
+avisos:
+  - hay más de una condición sobre `win.eventdata.ScriptBlockText`; Wazuh puede necesitar fusionarlas

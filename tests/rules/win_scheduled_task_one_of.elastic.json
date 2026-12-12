@@ -1,0 +1,12 @@
+{
+  "regla": {
+    "titulo": "Suspicious Scheduled Task Creation",
+    "id": "c2f8a417-6b93-4d0e-8c51-4a9d7e2b6f07"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"bool\": {\n      \"should\": [\n        {\n          \"term\": {\n            \"EventID\": 4698\n          }\n        },\n        {\n          \"wildcard\": {\n            \"CommandLine\": {\n              \"value\": \"*schtasks*\"\n            }\n          }\n        },\n        {\n          \"wildcard\": {\n            \"TaskName\": {\n              \"value\": \"\\\\\\\\Microsoft\\\\\\\\Windows\\\\\\\\Update*\"\n            }\n          }\n        }\n      ],\n      \"minimum_should_match\": 1\n    }\n  }\n}",
+  "avisos": [
+    "`CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado",
+    "`TaskName|startswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado"
+  ]
+}

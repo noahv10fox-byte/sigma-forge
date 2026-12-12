@@ -1,0 +1,11 @@
+{
+  "regla": {
+    "titulo": "Suspicious Scanner User Agent",
+    "id": "1f6d2a94-8e37-4b05-a7c2-5d3e9b0f4c09"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"regexp\": {\n      \"c-useragent\": {\n        \"value\": \"^(?i)(sqlmap|nikto|nmap)\"\n      }\n    }\n  }\n}",
+  "avisos": [
+    "`c-useragent|re` se traduce a `regexp`; el coste es mayor que un `term`"
+  ]
+}

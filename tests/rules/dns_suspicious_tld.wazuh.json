@@ -1,0 +1,11 @@
+{
+  "regla": {
+    "titulo": "DNS Query For Suspicious TLD",
+    "id": "b41f0a77-2e63-4b1d-a5c9-1f8e3d7c2b03"
+  },
+  "objetivo": "wazuh",
+  "consulta": "<group name=\"sigma,\">\n  <rule id=\"116418\" level=\"8\">\n    <field name=\"query\" type=\"pcre2\">\\.top$</field>\n    <description>Sigma: DNS Query For Suspicious TLD</description>\n  </rule>\n</group>",
+  "avisos": [
+    "el logsource no es de Windows: los campos no se mapean al árbol de eventos de Wazuh, se usan tal cual y conviene revisarlos"
+  ]
+}

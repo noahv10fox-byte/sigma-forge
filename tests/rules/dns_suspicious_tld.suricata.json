@@ -1,0 +1,12 @@
+{
+  "regla": {
+    "titulo": "DNS Query For Suspicious TLD",
+    "id": "b41f0a77-2e63-4b1d-a5c9-1f8e3d7c2b03"
+  },
+  "objetivo": "suricata",
+  "consulta": "alert dns any any -> any any (msg:\"Sigma: DNS Query For Suspicious TLD\" content:\".top\"; dns.query; sid:11076418; rev:1;)",
+  "avisos": [
+    "Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada",
+    "`query|endswith` no se puede anclar al final en Suricata: queda una coincidencia parcial"
+  ]
+}

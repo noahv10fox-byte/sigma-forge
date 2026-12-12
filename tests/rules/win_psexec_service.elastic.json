@@ -1,0 +1,11 @@
+{
+  "regla": {
+    "titulo": "PsExec Service Installed",
+    "id": "3c7d5e21-9a44-4c8b-8f16-6b2c9d0e4a02"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"bool\": {\n      \"filter\": [\n        {\n          \"bool\": {\n            \"should\": [\n              {\n                \"term\": {\n                  \"EventID\": 7045\n                }\n              },\n              {\n                \"term\": {\n                  \"EventID\": 4697\n                }\n              }\n            ],\n            \"minimum_should_match\": 1\n          }\n        },\n        {\n          \"wildcard\": {\n            \"Image\": {\n              \"value\": \"*\\\\\\\\psexec.exe\"\n            }\n          }\n        }\n      ]\n    }\n  }\n}",
+  "avisos": [
+    "`Image|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado"
+  ]
+}

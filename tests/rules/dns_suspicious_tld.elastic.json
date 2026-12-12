@@ -1,0 +1,11 @@
+{
+  "regla": {
+    "titulo": "DNS Query For Suspicious TLD",
+    "id": "b41f0a77-2e63-4b1d-a5c9-1f8e3d7c2b03"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"wildcard\": {\n      \"query\": {\n        \"value\": \"*.top\"\n      }\n    }\n  }\n}",
+  "avisos": [
+    "`query|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "regla": {
+    "titulo": "PowerShell Hidden Window With Encoded Command",
+    "id": "4b0e8c26-3a97-4f1b-9d68-8e2c5a7b3d10"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"bool\": {\n      \"filter\": [\n        {\n          \"wildcard\": {\n            \"CommandLine\": {\n              \"value\": \"*powershell*\"\n            }\n          }\n        },\n        {\n          \"wildcard\": {\n            \"CommandLine\": {\n              \"value\": \"*-enc*\"\n            }\n          }\n        },\n        {\n          \"wildcard\": {\n            \"CommandLine\": {\n              \"value\": \"*-w hidden*\"\n            }\n          }\n        }\n      ]\n    }\n  }\n}",
+  "avisos": [
+    "`CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado",
+    "`CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado",
+    "`CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado"
+  ]
+}

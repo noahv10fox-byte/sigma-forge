@@ -1,0 +1,9 @@
+{
+  "regla": {
+    "titulo": "Failed Logon With Network Logon Type",
+    "id": "8f2b1c1e-4b7a-4f0d-9a3f-0d2e6f5b1a01"
+  },
+  "objetivo": "wazuh",
+  "consulta": "<group name=\"sigma,\">\n  <rule id=\"108977\" level=\"10\">\n    <field name=\"win.eventdata.EventID\" type=\"pcre2\">^4625$</field>\n    <field name=\"win.eventdata.LogonType\" type=\"pcre2\">^3$</field>\n    <description>Sigma: Failed Logon With Network Logon Type</description>\n  </rule>\n</group>",
+  "avisos": []
+}

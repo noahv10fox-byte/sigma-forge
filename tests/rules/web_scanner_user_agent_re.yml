@@ -1,0 +1,13 @@
+title: Suspicious Scanner User Agent
+id: 1f6d2a94-8e37-4b05-a7c2-5d3e9b0f4c09
+status: test
+description: User agent de escáner conocido, con expresión regular ancorada al inicio.
+author: sigma-forge
+date: 2026/12/12
+logsource:
+  category: web
+detection:
+  selection:
+    c-useragent|re: '^(?i)(sqlmap|nikto|nmap)'
+  condition: selection
+level: low

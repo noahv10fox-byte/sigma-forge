@@ -1,0 +1,38 @@
+regla: PsExec Service Installed (3c7d5e21-9a44-4c8b-8f16-6b2c9d0e4a02)
+objetivo: elastic
+consulta:
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "bool": {
+            "should": [
+              {
+                "term": {
+                  "EventID": 7045
+                }
+              },
+              {
+                "term": {
+                  "EventID": 4697
+                }
+              }
+            ],
+            "minimum_should_match": 1
+          }
+        },
+        {
+          "wildcard": {
+            "Image": {
+              "value": "*\\\\psexec.exe"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+
+avisos:
+  - `Image|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado
