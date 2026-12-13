@@ -1,0 +1,94 @@
+# Tabla de campos de sigma-forge.
+#
+# `campos` relaciona un campo de una regla (la clave, con el nombre Sigma
+# habitual) con el nombre que tiene en cada destino. Un destino vacío (`~`)
+# significa que el campo no existe en ese destino.
+#
+# `convert` acepta los dos nombres: el Sigma (`Image`) y el del destino
+# (`process.executable` en Elastic). Si un campo de la regla no aparece en la
+# sección del destino, sale un aviso con el campo y el destino, y `--strict`
+# termina con código 1.
+#
+# Suricata no usa esta tabla para avisar: su traductor ya emite un aviso por
+# cada campo que no tiene buffer conocido.
+campos:
+  EventID:
+    wazuh: win.eventdata.EventID
+    elastic: event.code
+    suricata: ~
+  LogonType:
+    wazuh: win.eventdata.LogonType
+    elastic: winlog.event_data.LogonType
+    suricata: ~
+  Image:
+    wazuh: win.eventdata.Image
+    elastic: process.executable
+    suricata: ~
+  CommandLine:
+    wazuh: win.eventdata.CommandLine
+    elastic: process.command_line
+    suricata: ~
+  ParentImage:
+    wazuh: win.eventdata.ParentImage
+    elastic: process.parent.executable
+    suricata: ~
+  ScriptBlockText:
+    wazuh: win.eventdata.ScriptBlockText
+    elastic: powershell.file.script_block_text
+    suricata: ~
+  ServiceName:
+    wazuh: win.eventdata.ServiceName
+    elastic: winlog.event_data.ServiceName
+    suricata: ~
+  TaskName:
+    wazuh: win.eventdata.TaskName
+    elastic: winlog.event_data.TaskName
+    suricata: ~
+  TicketEncryptionType:
+    wazuh: win.eventdata.TicketEncryptionType
+    elastic: winlog.event_data.TicketEncryptionType
+    suricata: ~
+  TargetUserName:
+    wazuh: win.eventdata.TargetUserName
+    elastic: winlog.event_data.TargetUserName
+    suricata: ~
+  TargetImage:
+    wazuh: win.eventdata.TargetImage
+    elastic: process.executable
+    suricata: ~
+  message:
+    wazuh: message
+    elastic: message
+    suricata: ~
+  srcip:
+    wazuh: srcip
+    elastic: source.ip
+    suricata: ~
+  query:
+    wazuh: query
+    elastic: dns.question.name
+    suricata: dns.query
+  c-uri:
+    wazuh: c-uri
+    elastic: url.original
+    suricata: http.uri
+  c-useragent:
+    wazuh: c-useragent
+    elastic: user_agent.original
+    suricata: http.user_agent
+  hostname:
+    wazuh: ~
+    elastic: url.domain
+    suricata: http.host
+  http.host:
+    wazuh: ~
+    elastic: http.host
+    suricata: http.host
+  url:
+    wazuh: ~
+    elastic: url.full
+    suricata: http.uri
+  method:
+    wazuh: ~
+    elastic: http.request.method
+    suricata: http.method

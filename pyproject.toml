@@ -41,7 +41,7 @@ Repository = "https://github.com/noahv10fox-byte/sigma-forge"
 where = ["src"]
 
 [tool.setuptools.package-data]
-sigma_forge = ["py.typed"]
+sigma_forge = ["py.typed", "fieldmap.yml"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"

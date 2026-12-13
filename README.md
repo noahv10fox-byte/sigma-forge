@@ -7,6 +7,8 @@ Traduce reglas [Sigma](https://github.com/SigmaHQ/sigma) a consultas de **Wazuh*
 - Traduce a texto (XML de Wazuh, firma de Suricata, JSON DSL de Elastic) o a un objeto JSON estable.
 - Nunca traduce en silencio algo que no entiende: cada aproximación sale en `avisos`, y `--strict`
   convierte cualquier aviso en un fallo con código 1.
+- Avisa si la regla usa un campo que no existe en el destino (`src/sigma_forge/fieldmap.yml`).
+- `--target all` traduce a los tres destinos en una pasada y `lint <dir>` resume un directorio entero.
 - Solo necesita `PyYAML` y la librería estándar. Sin red, sin motor de correlación.
 
 ## Instalación
@@ -32,6 +34,8 @@ sigma-forge validate  regla.yml
 sigma-forge convert   regla.yml --target wazuh|suricata|elastic
 sigma-forge convert   regla.yml --target elastic --format json
 sigma-forge convert   regla.yml --target wazuh --strict
+sigma-forge convert   regla.yml --target all
+sigma-forge lint      reglas/ --strict
 ```
 
 Salida de `convert` en texto: cabecera `regla`, `objetivo`, `consulta` y la lista de `avisos`.
@@ -43,7 +47,7 @@ Salida con `--format json`: un objeto con las claves `regla` (`titulo`, `id`), `
 | Código | Cuándo |
 | --- | --- |
 | `0` | Todo correcto (puede haber avisos si no usas `--strict`). |
-| `1` | `--strict` y la conversión no es exacta. También error interno inesperado. |
+| `1` | `--strict` y la conversión no es exacta. También error interno inesperado. En `lint --strict`, todas las reglas son válidas pero alguna tiene avisos. |
 | `2` | La regla no es válida, el fichero no existe o los argumentos son incorrectos. |
 
 ### Ejemplo de entrada
@@ -121,6 +125,79 @@ $ sigma-forge convert tests/rules/win_failed_logon.yml --target elastic --format
 
 La `consulta` es siempre una cadena; con `--format text` se imprime con sangría y legible.
 
+### Los tres destinos en una pasada: `--target all`
+
+`--target all` traduce la regla a Wazuh, Suricata y Elastic con una sola lectura del fichero. En
+texto sale una sección por destino, en el orden `wazuh`, `suricata`, `elastic`:
+
+```console
+$ sigma-forge convert tests/rules/win_failed_logon.yml --target all
+regla: Failed Logon With Network Logon Type (8f2b1c1e-4b7a-4f0d-9a3f-0d2e6f5b1a01)
+objetivos: wazuh, suricata, elastic
+
+=== wazuh ===
+consulta:
+<group name="sigma,">
+  <rule id="108977" level="10">
+    <field name="win.eventdata.EventID" type="pcre2">^4625$</field>
+    <field name="win.eventdata.LogonType" type="pcre2">^3$</field>
+    <description>Sigma: Failed Logon With Network Logon Type</description>
+  </rule>
+</group>
+
+avisos: ninguno
+
+=== suricata ===
+consulta:
+alert tcp any any -> any any (msg:"Sigma: Failed Logon With Network Logon Type" content:"4625"; content:"3"; sid:1528977; rev:1;)
+
+avisos:
+  - Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada
+  - el campo `EventID` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo
+  - `EventID` se compara como bytes en el flujo; la igualdad de Sigma no se conserva al cien por cien
+  - el campo `LogonType` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo
+  - `LogonType` se compara como bytes en el flujo; la igualdad de Sigma no se conserva al cien por cien
+
+=== elastic ===
+consulta:
+{ ... }
+
+avisos: ninguno
+```
+
+(La consulta de Elastic va completa en la salida real; aquí está recortada.)
+
+Con `--format json` la salida es un objeto con la clave `regla` y una clave por destino:
+
+```console
+$ sigma-forge convert tests/rules/win_failed_logon.yml --target all --format json
+{
+  "regla": {
+    "titulo": "Failed Logon With Network Logon Type",
+    "id": "8f2b1c1e-4b7a-4f0d-9a3f-0d2e6f5b1a01"
+  },
+  "wazuh": {
+    "objetivo": "wazuh",
+    "consulta": "<group name=\"sigma,\">\n  <rule id=\"108977\" level=\"10\"> ... </group>",
+    "avisos": []
+  },
+  "suricata": {
+    "objetivo": "suricata",
+    "consulta": "alert tcp any any -> any any (msg:\"Sigma: Failed Logon...",
+    "avisos": [ ... ]
+  },
+  "elastic": {
+    "objetivo": "elastic",
+    "consulta": "{\n  \"query\": { ... }",
+    "avisos": []
+  }
+}
+```
+
+Cada destino lleva `objetivo`, `consulta` y `avisos`, igual que en la salida de un solo destino. Con
+`--strict`, `convert --target all` termina con código 1 si **algún** destino tiene avisos, y cada
+aviso sale etiquetado con su destino (`[suricata] - ...`).
+
 ### Ejemplo de aviso y de regla desactivada
 
 Cuando el objetivo no puede expresar la regla, la salida no se inventa una equivalencia: se marca
@@ -144,6 +221,92 @@ avisos:
 ```
 
 En Suricata el mismo caso sale como una firma comentada (`# alert ...`).
+
+## Resumen de un directorio: `lint`
+
+`lint` recorre un directorio (también sus subdirectorios), busca los ficheros `.yml` y `.yaml`, y saca
+un bloque por regla y un total al final:
+
+```console
+$ sigma-forge lint reglas/
+Regla: reglas/neg_no_title.yml
+  válida: no
+  problemas:
+    - error: falta el campo obligatorio `title`
+  destinos que fallan: todos (regla no válida)
+
+Regla: reglas/win_failed_logon.yml
+  válida: sí
+  avisos:
+    - suricata: Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada
+    - suricata: el campo `EventID` no tiene equivalente en Suricata: ...
+  destinos que fallan: suricata
+
+Total: 2 reglas, 1 válida, 1 no válida, 1 con avisos
+```
+
+Un destino "falla" cuando su traducción deja algún aviso, es decir, cuando
+`convert ... --target <destino> --strict` fallaría. Como toda firma de Suricata es aproximada, Suricata
+aparece en casi todas las reglas.
+
+Códigos de salida de `lint`: `0` si todas las reglas son válidas, `2` si alguna no lo es (o si el
+directorio no existe, es un fichero o no tiene reglas) y `1` con `--strict` cuando todas son válidas
+pero alguna tiene avisos.
+
+## Tabla de campos por destino
+
+`src/sigma_forge/fieldmap.yml` dice qué campos existen en cada destino. Si la regla usa un campo que
+no está en la sección del destino, `convert` da un aviso con el nombre del campo y el destino, y
+`--strict` termina con código 1:
+
+```console
+$ sigma-forge convert regla.yml --target wazuh
+...
+avisos:
+  - el campo `process.executable` no existe en la tabla de campos de `wazuh` (fieldmap.yml); revísalo antes de usar la consulta
+```
+
+La tabla admite los dos nombres: el Sigma (`Image`) y el del destino (`process.executable`).
+
+| Campo de la regla | Wazuh | Suricata | Elastic |
+| --- | --- | --- | --- |
+| `EventID` | `win.eventdata.EventID` | — | `event.code` |
+| `LogonType` | `win.eventdata.LogonType` | — | `winlog.event_data.LogonType` |
+| `Image` | `win.eventdata.Image` | — | `process.executable` |
+| `CommandLine` | `win.eventdata.CommandLine` | — | `process.command_line` |
+| `ParentImage` | `win.eventdata.ParentImage` | — | `process.parent.executable` |
+| `ScriptBlockText` | `win.eventdata.ScriptBlockText` | — | `powershell.file.script_block_text` |
+| `ServiceName` | `win.eventdata.ServiceName` | — | `winlog.event_data.ServiceName` |
+| `TaskName` | `win.eventdata.TaskName` | — | `winlog.event_data.TaskName` |
+| `TicketEncryptionType` | `win.eventdata.TicketEncryptionType` | — | `winlog.event_data.TicketEncryptionType` |
+| `TargetUserName` | `win.eventdata.TargetUserName` | — | `winlog.event_data.TargetUserName` |
+| `TargetImage` | `win.eventdata.TargetImage` | — | `process.executable` |
+| `message` | `message` | — | `message` |
+| `srcip` | `srcip` | — | `source.ip` |
+| `query` | `query` | `dns.query` | `dns.question.name` |
+| `c-uri` | `c-uri` | `http.uri` | `url.original` |
+| `c-useragent` | `c-useragent` | `http.user_agent` | `user_agent.original` |
+| `hostname` | — | `http.host` | `url.domain` |
+| `http.host` | — | `http.host` | `http.host` |
+| `url` | — | `http.uri` | `url.full` |
+| `method` | — | `http.method` | `http.request.method` |
+
+Un guion significa que el campo no existe en ese destino. La tabla **solo comprueba** nombres: no
+renombra los campos de la consulta. Wazuh y Elastic reciben el campo que escribe la regla (Wazuh le
+antepone `win.eventdata.` si el logsource es de Windows) y Suricata usa sus buffers.
+
+- Suricata no usa esta tabla: su traductor ya da un aviso por cada campo sin buffer conocido, que es
+  más preciso.
+- La lista es corta a propósito. Si tu entorno tiene otros campos, añádelos a `campos` en
+  `fieldmap.yml` con esta forma:
+
+  ```yaml
+  campos:
+    MiCampo:
+      wazuh: mi.decoder.campo
+      elastic: mi.campo
+      suricata: ~
+  ```
 
 ## Qué se traduce exacto y qué solo aproximado
 
@@ -223,6 +386,8 @@ La última columna mezcla dos cosas distintas:
   validan con un aviso y no se traducen.
 - **Entrada**: se rechazan las reglas de más de 1 MiB (1 048 576 bytes) y los ficheros vacíos o que
   no sean un mapa YAML. Cada caso da su mensaje y código 2.
+- **Tabla de campos**: comprueba los campos, no los renombra, y solo avisa de los que no conoce. Un
+  campo en la tabla puede no existir en tu índice o en tu decodificador; revísalo igualmente.
 - **No es un linter completo de Sigma**: no comprueba atributos opcionales, ni el catálogo de campos,
   ni la taxonomía de `logsource` más allá de que exista.
 - El corpus de `tests/rules/` son reglas de ejemplo escritas para este proyecto, no reglas del
@@ -249,7 +414,8 @@ Pasos reales, con los ficheros que hay que tocar:
 4. Genera los golden con `sigma-forge convert tests/rules/<regla>.yml --target <objetivo>` y guarda
    la salida exacta en `tests/rules/<regla>.<objetivo>.txt` (y la de `--format json` en `.json`).
    Revisa el contenido a mano antes de guardarlo: el test compara byte a byte.
-5. Añade la fila del nuevo objetivo a las tablas de este README y a la lista de límites.
+5. Añade la fila del nuevo objetivo a las tablas de este README, a la lista de límites y una sección
+   en `src/sigma_forge/fieldmap.yml` con los campos que el objetivo conoce.
 6. Pasa `ruff check .`, `ruff format --check .`, `mypy src` (estricto) y
    `pytest --cov --cov-fail-under=85`.
 
@@ -266,6 +432,11 @@ pytest --cov --cov-fail-under=85
   lanzan excepciones sin capturar. El CLI solo devuelve códigos controlados y nunca una traza.
 - Robustez cubierta: fichero que no existe, fichero vacío, YAML que no es un mapa, regla de más de
   1 MiB y fichero sin permisos, cada uno con su mensaje y su exit code.
+- `tests/test_all_targets.py` compara `--target all` con las salidas golden de cada destino.
+- `tests/test_fields.py` cubre la tabla de campos: campo desconocido, `--strict` y tabla rota.
+- `tests/test_lint.py` cubre `lint`: resumen por regla, total y los tres códigos de salida.
+- `tests/test_performance.py` genera 200 reglas y comprueba que `convert --target all` y `lint`
+  terminan en menos de 10 s (límite holgado; en un portátil normal tarda alrededor de 1 s).
 - `mypy src` corre en modo `strict`; no hay `# type: ignore` ni códigos desactivados en `src/`.
 - GitHub Actions: Python 3.10, 3.11 y 3.12 en `ubuntu-22.04` y `ubuntu-24.04`, con `ruff check .`,
   `ruff format --check .`, `mypy src` y `pytest --cov`.
