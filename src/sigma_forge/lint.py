@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from .load import RuleFileError, read_yaml
 from .problems import AVISO, NOT_TRANSLATABLE, Problem, error, has_errors
@@ -22,6 +23,7 @@ class RuleReport:
     problems: list[Problem] = field(default_factory=list)
     avisos: list[str] = field(default_factory=list)
     destinos_que_fallan: list[str] = field(default_factory=list)
+    destino_estado: dict[str, str] = field(default_factory=dict)
 
     @property
     def valida(self) -> bool:
@@ -49,6 +51,7 @@ def inspect_rule(path: Path) -> RuleReport:
     problems = validate_rule(doc)
     report.problems = problems
     if has_errors(problems):
+        report.destino_estado = {target: "omitida" for target in TARGETS}
         return report
 
     # The translators repeat these omissions with the target details.
@@ -59,16 +62,41 @@ def inspect_rule(path: Path) -> RuleReport:
     ]
     for target in TARGETS:
         conversion = convert(doc, target)
-        if not conversion.warnings:
-            continue
-        report.destinos_que_fallan.append(target)
-        report.avisos.extend(f"{target}: {w}" for w in conversion.warnings)
+        if _omitida(conversion):
+            report.destino_estado[target] = "omitida"
+        elif conversion.warnings:
+            report.destino_estado[target] = "con_avisos"
+            report.destinos_que_fallan.append(target)
+            report.avisos.extend(f"{target}: {w}" for w in conversion.warnings)
+        else:
+            report.destino_estado[target] = "exacta"
     return report
 
 
 def collect(directory: Path) -> list[RuleReport]:
     """Inspect every rule under ``directory``."""
     return [inspect_rule(path) for path in find_rules(directory)]
+
+
+def _omitida(conversion: Any) -> bool:
+    return "match_all" in conversion.query or "sin condiciones traducibles" in conversion.query
+
+
+def destination_counts(reports: list[RuleReport]) -> dict[str, dict[str, int]]:
+    """Return per-target counts of exact, with-warning and omitted rules."""
+    result: dict[str, dict[str, int]] = {
+        target: {"exactas": 0, "con_avisos": 0, "omitidas": 0} for target in TARGETS
+    }
+    for report in reports:
+        for target in TARGETS:
+            state = report.destino_estado.get(target, "omitida")
+            if state == "exacta":
+                result[target]["exactas"] += 1
+            elif state == "con_avisos":
+                result[target]["con_avisos"] += 1
+            else:
+                result[target]["omitidas"] += 1
+    return result
 
 
 def counts(reports: list[RuleReport]) -> dict[str, int]:

@@ -50,6 +50,15 @@ def read_yaml(path: str) -> Any:
         raise RuleFileError(f"`{path}` está vacío: falta el YAML de la regla")
 
     try:
+        events = list(yaml.parse(raw))
+    except yaml.YAMLError:
+        events = []
+    if any(isinstance(event, yaml.events.AliasEvent) for event in events):
+        raise RuleFileError(
+            f"YAML no válido en `{path}`: las anclas/alias (`*`) no están soportadas"
+        )
+
+    try:
         return yaml.safe_load(raw)
     except yaml.MarkedYAMLError as exc:
         mark = exc.problem_mark

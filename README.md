@@ -36,6 +36,7 @@ sigma-forge convert   regla.yml --target elastic --format json
 sigma-forge convert   regla.yml --target wazuh --strict
 sigma-forge convert   regla.yml --target all
 sigma-forge lint      reglas/ --strict
+sigma-forge explain   regla.yml --target wazuh|suricata|elastic
 ```
 
 Salida de `convert` en texto: cabecera `regla`, `objetivo`, `consulta` y la lista de `avisos`.
@@ -253,7 +254,23 @@ Códigos de salida de `lint`: `0` si todas las reglas son válidas, `2` si algun
 directorio no existe, es un fichero o no tiene reglas) y `1` con `--strict` cuando todas son válidas
 pero alguna tiene avisos.
 
+## Explicar una traducción: `explain`
+
+`explain` muestra cláusula por cláusula de dónde sale cada trozo de la consulta: campo Sigma,
+operador, valor y si la traducción es exacta o aproximada. Acepta `--format json` con la misma
+estructura por cláusula.
+
+```console
+$ sigma-forge explain tests/rules/linux_ssh_failed_password.yml --target elastic
+regla: SSH Failed Password From Remote Host (9e4b6d03-5c27-4f91-8a2d-3b7c0e5f9a06)
+objetivo: elastic
+cláusulas:
+  1. campo: message, operador: contains, valor: Failed password, aproximada
+  2. campo: srcip, operador: eq, valor: 127.0.0.1, exacta
+```
+
 ## Tabla de campos por destino
+
 
 `src/sigma_forge/fieldmap.yml` dice qué campos existen en cada destino. Si la regla usa un campo que
 no está en la sección del destino, `convert` da un aviso con el nombre del campo y el destino, y
@@ -418,6 +435,14 @@ Pasos reales, con los ficheros que hay que tocar:
    en `src/sigma_forge/fieldmap.yml` con los campos que el objetivo conoce.
 6. Pasa `ruff check .`, `ruff format --check .`, `mypy src` (estricto) y
    `pytest --cov --cov-fail-under=85`.
+
+## Publicar una versión
+
+1. Actualiza la versión en `pyproject.toml`, `src/sigma_forge/__init__.py`, `README.md` y
+   `CHANGELOG.md`.
+2. Haz commit y push a `main`.
+3. Crea y empuja un tag `vX.Y.Z`. El workflow `Release` comprueba la versión, construye el wheel y
+   el sdist y los adjunta a la release de GitHub.
 
 ## Tests y CI
 
