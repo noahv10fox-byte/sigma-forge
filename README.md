@@ -359,6 +359,7 @@ el mismo identificador.
 | `startswith` | Wazuh | Suricata, Elastic | — |
 | `endswith` | Wazuh | Suricata, Elastic | — |
 | `re` | Wazuh | Suricata, Elastic | — |
+| `gt`, `gte`, `lt`, `lte` | Elastic | — | Wazuh, Suricata (aviso) |
 | `all` | Wazuh, Elastic | Suricata | — |
 | `contains\|all`, `endswith\|all`, cualquier operador con `all` | Wazuh, Elastic | Suricata | — |
 | dos operadores en un campo (`contains\|startswith`) | — | — | todos (aviso) |
@@ -368,7 +369,7 @@ el mismo identificador.
 | `all of ...`, `all of them` | Wazuh, Elastic | Suricata | — |
 | `keywords` | — | — | todos (aviso) |
 | `base64`, `base64offset` | — | — | todos (aviso) |
-| `exists`, `cidr`, `gt`/`gte`/`lt`/`lte`, `fieldref`, `expand`, `wide`, `windash`, `utf16*` | — | — | todos (aviso) |
+| `exists`, `cidr`, `fieldref`, `expand`, `wide`, `windash`, `utf16*` | — | — | todos (aviso) |
 | selección sin campo (`selection: mimikatz`) | — | — | todos (aviso) |
 
 La última columna mezcla dos cosas distintas:
@@ -395,8 +396,10 @@ La última columna mezcla dos cosas distintas:
   resultado. `wildcard` y `regexp` no son PCRE completo y son más caros. El traductor no conoce tu
   mapeo, así que no puede comprobar el tipo del campo.
 - **Modificadores no soportados**: `exists`, `cidr`, `base64`, `base64offset`, `windash`,
-  `fieldref`, `wide`, `utf16*`, `expand`, `gt`, `gte`, `lt`, `lte`. Pasan la validación (son Sigma
-  válido) pero la cláusula se omite con un aviso; `--strict` lo convierte en fallo.
+  `fieldref`, `wide`, `utf16*`, `expand`. Pasan la validación (son Sigma válido) pero la cláusula
+  se omite con un aviso; `--strict` lo convierte en fallo.
+- **Comparaciones** (`gt`, `gte`, `lt`, `lte`): se traducen a `range` en Elastic; en Wazuh y
+  Suricata no se pueden expresar y la cláusula se omite con aviso.
 - **Condiciones**: se aceptan `and`, `or`, `not`, paréntesis, `1 of`, `all of`, `them` y patrones con
   comodines. Cualquier otra forma (`| count() > 10`, `near`, `0 of`) se rechaza en la validación.
 - **Selecciones sin campo** (búsqueda por palabra clave, por ejemplo `selection: mimikatz`): se
@@ -450,7 +453,7 @@ Pasos reales, con los ficheros que hay que tocar:
 pytest --cov --cov-fail-under=85
 ```
 
-- `tests/rules/` tiene 15 reglas válidas con su salida esperada al lado
+- `tests/rules/` tiene 16 reglas válidas con su salida esperada al lado
   (`*.wazuh.txt`, `*.suricata.txt`, `*.elastic.txt`, `*.wazuh.json`, ...) y 7 casos negativos.
 - Los tests comparan la salida exacta y los códigos de salida, no solo que el programa no pete.
 - Propiedades con `hypothesis`: condiciones aleatorias, reglas aleatorias y ficheros aleatorios no

@@ -150,7 +150,7 @@ def test_lint_the_corpus(capsys: pytest.CaptureFixture[str]) -> None:
     code, out, err = run(["lint", str(RULES)], capsys)
     assert code == cli.EXIT_INVALID
     assert err == ""
-    assert "Total: 22 reglas, 15 válidas, 7 no válidas" in out
+    assert "Total: 23 reglas, 16 válidas, 7 no válidas" in out
 
 
 def test_find_rules_and_counts_are_sorted(tmp_path: Path) -> None:

@@ -1,6 +1,15 @@
 # Changelog
 
+## [0.3.0] - 2026-12-13
+
+### Added
+
+- Comparison modifiers `gt`, `gte`, `lt`, `lte`: translated to an Elastic `range` query.
+  In Wazuh and Suricata they cannot be expressed, so the clause is dropped with a warning
+  (never silently).
+
 ## [0.2.0] - 2026-12-13
+
 
 ### Added
 

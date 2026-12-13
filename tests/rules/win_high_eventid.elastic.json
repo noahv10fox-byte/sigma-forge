@@ -1,0 +1,9 @@
+{
+  "regla": {
+    "titulo": "Failed Logon With High Event ID",
+    "id": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d"
+  },
+  "objetivo": "elastic",
+  "consulta": "{\n  \"query\": {\n    \"bool\": {\n      \"filter\": [\n        {\n          \"range\": {\n            \"EventID\": {\n              \"gt\": 4000\n            }\n          }\n        },\n        {\n          \"term\": {\n            \"LogonType\": 3\n          }\n        }\n      ]\n    }\n  }\n}",
+  "avisos": []
+}

@@ -54,6 +54,8 @@ def _literal(text: str) -> str:
 
 
 def _regex(clause: Clause) -> str:
+    if clause.op in ("gt", "gte", "lt", "lte"):
+        raise Unsupported(f"comparación `{clause.op}`: Wazuh no la expresa en un único `<field>`")
     if clause.op == "re":
         return _text(clause.value)
     literal = _literal(_text(clause.value))

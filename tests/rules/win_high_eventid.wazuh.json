@@ -1,0 +1,11 @@
+{
+  "regla": {
+    "titulo": "Failed Logon With High Event ID",
+    "id": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d"
+  },
+  "objetivo": "wazuh",
+  "consulta": "<group name=\"sigma,\">\n  <rule id=\"115845\" level=\"10\">\n    <field name=\"win.eventdata.LogonType\" type=\"pcre2\">^3$</field>\n    <description>Sigma: Failed Logon With High Event ID</description>\n  </rule>\n</group>",
+  "avisos": [
+    "cláusula no traducible a Wazuh: comparación `gt`: Wazuh no la expresa en un único `<field>`"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "regla": {
+    "titulo": "Failed Logon With High Event ID",
+    "id": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d"
+  },
+  "objetivo": "suricata",
+  "consulta": "alert tcp any any -> any any (msg:\"Sigma: Failed Logon With High Event ID\" content:\"3\"; sid:11035845; rev:1;)",
+  "avisos": [
+    "Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada",
+    "cláusula no traducible a Suricata: comparación `gt`: Suricata no la expresa en una firma",
+    "el campo `LogonType` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo",
+    "`LogonType` se compara como bytes en el flujo; la igualdad de Sigma no se conserva al cien por cien"
+  ]
+}

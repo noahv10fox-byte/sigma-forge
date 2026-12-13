@@ -37,7 +37,7 @@ def golden_with_path(path: Path, rule: Path) -> str:
 
 
 def test_corpus_size() -> None:
-    assert len(VALID_RULES) == 15
+    assert len(VALID_RULES) == 16
     assert len(NEGATIVE_RULES) >= 5
 
 
@@ -174,7 +174,7 @@ def test_version() -> None:
         cwd=ROOT,
     )
     assert result.returncode == 0
-    assert result.stdout.strip() == "sigma-forge 0.2.0"
+    assert result.stdout.strip() == "sigma-forge 0.3.0"
 
 
 def test_module_entry_point_matches_golden() -> None:

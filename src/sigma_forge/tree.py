@@ -14,7 +14,9 @@ from typing import Any
 from .condition import And, Cond, ConditionError, Negate, Of, Ref, parse_condition
 
 #: Modifiers this project translates. Everything else is reported as a warning.
-SUPPORTED_MODIFIERS = frozenset({"contains", "startswith", "endswith", "re", "all"})
+SUPPORTED_MODIFIERS = frozenset(
+    {"contains", "startswith", "endswith", "re", "all", "gt", "gte", "lt", "lte"}
+)
 
 #: Modifiers that Sigma allows and this project names on purpose when it skips them.
 UNSUPPORTED_MODIFIERS = frozenset(

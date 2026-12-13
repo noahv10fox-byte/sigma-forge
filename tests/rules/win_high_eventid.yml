@@ -1,0 +1,11 @@
+title: Failed Logon With High Event ID
+id: a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID|gt: 4000
+    LogonType: 3
+  condition: selection
+level: high

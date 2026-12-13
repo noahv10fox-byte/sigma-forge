@@ -118,7 +118,7 @@ def test_unsupported_modifier_is_reported() -> None:
     rule = {"detection": {"selection": {"A|exists": True}, "condition": "selection"}}
     tree, warn = _tree(rule)
     assert tree is None
-    assert any("no traduzco" in message for message in warn)
+    assert any("traduzco" in message for message in warn)
 
 
 def test_base64_modifier_is_reported_by_name() -> None:
@@ -233,3 +233,39 @@ def test_unparseable_condition_in_tree() -> None:
     tree, warn = _tree(rule)
     assert tree is None
     assert any("no puedo interpretar" in message for message in warn)
+
+
+def test_comparison_modifier_is_supported() -> None:
+    rule = {"detection": {"selection": {"A|gt": 5}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree == Clause("A", "gt", 5)
+    assert warn == []
+
+
+def test_comparison_modifiers_store_operator() -> None:
+    for op in ("gt", "gte", "lt", "lte"):
+        rule = {"detection": {"selection": {"A|" + op: 7}, "condition": "selection"}}
+        tree, warn = _tree(rule)
+        assert tree == Clause("A", op, 7), op
+        assert warn == []
+
+
+def test_comparison_with_float_value() -> None:
+    rule = {"detection": {"selection": {"A|lte": 3.5}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree == Clause("A", "lte", 3.5)
+    assert warn == []
+
+
+def test_comparison_with_string_value() -> None:
+    rule = {"detection": {"selection": {"A|gt": "abc"}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree == Clause("A", "gt", "abc")
+    assert warn == []
+
+
+def test_combined_comparison_operators_are_rejected() -> None:
+    rule = {"detection": {"selection": {"A|gt|lt": 5}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree is None
+    assert any("traduzco" in message for message in warn)

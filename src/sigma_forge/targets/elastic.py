@@ -43,6 +43,8 @@ def _clause(node: Clause, warn: list[str]) -> dict[str, Any]:
             "puede cambiar el resultado"
         )
         return {"wildcard": {field: {"value": "*" + _escape_wildcard(_text(node.value))}}}
+    if node.op in ("gt", "gte", "lt", "lte"):
+        return {"range": {field: {node.op: node.value}}}
     warn.append(f"`{field}|re` se traduce a `regexp`; el coste es mayor que un `term`")
     return {"regexp": {field: {"value": _text(node.value)}}}
 
