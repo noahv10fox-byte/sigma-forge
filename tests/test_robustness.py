@@ -143,3 +143,33 @@ def test_invalid_utf8_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
     path.write_bytes("title: año\n".encode("latin-1"))
     code, out, err = run(["validate", str(path)], capsys)
     assert_clean_failure(code, out, err, "UTF-8")
+
+
+def test_tautological_condition_is_rejected(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "taut.yml"
+    path.write_text(
+        "title: T\nid: 11111111-2222-3333-4444-555555555555\n"
+        "logsource:\n  product: windows\n"
+        "detection:\n  selection:\n    EventID: 1\n  condition: selection or not selection\n",
+        encoding="utf-8",
+    )
+    code, out, err = run(["validate", str(path)], capsys)
+    assert code == cli.EXIT_INVALID
+    assert "tautología" in out + err
+
+
+def test_contradictory_condition_is_rejected(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "contr.yml"
+    path.write_text(
+        "title: C\nid: 11111111-2222-3333-4444-555555555555\n"
+        "logsource:\n  product: windows\n"
+        "detection:\n  selection:\n    EventID: 1\n  condition: selection and not selection\n",
+        encoding="utf-8",
+    )
+    code, out, err = run(["validate", str(path)], capsys)
+    assert code == cli.EXIT_INVALID
+    assert "contradicción" in out + err

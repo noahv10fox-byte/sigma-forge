@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import re
 from fnmatch import fnmatchcase
+from itertools import product
 from typing import Any
 
-from .condition import ConditionError, parse_condition, references
+from .condition import And, ConditionError, Negate, Of, Or, Ref, parse_condition, references
 from .problems import NOT_TRANSLATABLE, Problem, aviso, error, has_errors
 from .tree import SUPPORTED_MODIFIERS
 
@@ -140,6 +141,7 @@ def _check_condition(condition: str, names: list[str]) -> list[Problem]:
     except ConditionError as exc:
         return [error(f"`condition` no es válida: {exc}")]
 
+    before_refs = len(problems)
     for reference in references(cond):
         if reference == "them":
             if not names:
@@ -155,7 +157,69 @@ def _check_condition(condition: str, names: list[str]) -> list[Problem]:
             problems.append(
                 error(f"`condition` hace referencia a una selección que no existe: `{reference}`")
             )
+
+    if len(problems) == before_refs:
+        constant = _constant_truth(cond, names)
+        if constant is True:
+            problems.append(
+                error(
+                    "`condition` es una tautología: coincide con cualquier evento",
+                    code="CONDITION_TAUTOLOGY",
+                )
+            )
+        elif constant is False:
+            problems.append(
+                error(
+                    "`condition` es una contradicción: no coincide con ningún evento",
+                    code="CONDITION_CONTRADICTION",
+                )
+            )
     return problems
+
+
+def _constant_truth(cond: Any, names: list[str]) -> bool | None:
+    variables = list(names)
+    assignments = product((False, True), repeat=len(variables)) if variables else [()]
+    results: set[bool] = set()
+    for assignment in assignments:
+        amap = dict(zip(variables, assignment, strict=False))
+        try:
+            value = _eval_cond(cond, amap, variables)
+        except Exception:
+            return None
+        results.add(value)
+        if len(results) > 1:
+            return None
+    if len(results) == 1:
+        return next(iter(results))
+    return None
+
+
+def _eval_cond(cond: Any, amap: dict[str, bool], names: list[str]) -> bool:
+    if isinstance(cond, Ref):
+        name = cond.name
+        if name == "them":
+            return all(amap.get(n, False) for n in names) if names else True
+        if "*" in name or "?" in name:
+            matched = [n for n in names if fnmatchcase(n, name)]
+            return any(amap.get(n, False) for n in matched)
+        return bool(amap.get(name, False))
+    if isinstance(cond, Negate):
+        return not _eval_cond(cond.child, amap, names)
+    if isinstance(cond, And):
+        return _eval_cond(cond.left, amap, names) and _eval_cond(cond.right, amap, names)
+    if isinstance(cond, Or):
+        return _eval_cond(cond.left, amap, names) or _eval_cond(cond.right, amap, names)
+    if isinstance(cond, Of):
+        if cond.pattern == "them":
+            matched = list(names)
+        else:
+            matched = [n for n in names if fnmatchcase(n, cond.pattern)]
+        if not matched:
+            return False
+        values = [amap.get(n, False) for n in matched]
+        return any(values) if cond.mode == "one" else all(values)
+    return False
 
 
 def _matches(name: str, pattern: str) -> bool:

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.0] - 2026-12-13
+
+### Added
+
+- Detects tautological (`selection or not selection`) and contradictory (`selection and not selection`) detection conditions and reports them as errors before translation.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

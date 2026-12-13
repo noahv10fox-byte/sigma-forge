@@ -4,6 +4,7 @@ Traduce reglas [Sigma](https://github.com/SigmaHQ/sigma) a consultas de **Wazuh*
 **Elastic**, valida la regla de entrada y avisa de lo que no se puede traducir de forma exacta.
 
 - Valida la regla antes de tocar nada: campos obligatorios, `condition`, selecciones y operadores.
+- Detecta condiciones que son siempre verdaderas (tautología) o siempre falsas (contradicción) antes de traducir.
 - Traduce a texto (XML de Wazuh, firma de Suricata, JSON DSL de Elastic) o a un objeto JSON estable.
 - Nunca traduce en silencio algo que no entiende: cada aproximación sale en `avisos`, y `--strict`
   convierte cualquier aviso en un fallo con código 1.
