@@ -115,7 +115,7 @@ def test_keyword_selection_is_reported() -> None:
 
 
 def test_unsupported_modifier_is_reported() -> None:
-    rule = {"detection": {"selection": {"A|exists": True}, "condition": "selection"}}
+    rule = {"detection": {"selection": {"A|cidr": "10.0.0.0/8"}, "condition": "selection"}}
     tree, warn = _tree(rule)
     assert tree is None
     assert any("traduzco" in message for message in warn)
@@ -261,6 +261,15 @@ def test_comparison_with_string_value() -> None:
     rule = {"detection": {"selection": {"A|gt": "abc"}, "condition": "selection"}}
     tree, warn = _tree(rule)
     assert tree == Clause("A", "gt", "abc")
+    assert warn == []
+
+
+def test_exists_modifier_is_supported() -> None:
+    rule = {"detection": {"selection": {"A|exists": True}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    from sigma_forge.tree import Clause
+
+    assert tree == Clause("A", "exists", True)
     assert warn == []
 
 

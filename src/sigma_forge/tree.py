@@ -15,7 +15,7 @@ from .condition import And, Cond, ConditionError, Negate, Of, Ref, parse_conditi
 
 #: Modifiers this project translates. Everything else is reported as a warning.
 SUPPORTED_MODIFIERS = frozenset(
-    {"contains", "startswith", "endswith", "re", "all", "gt", "gte", "lt", "lte"}
+    {"contains", "startswith", "endswith", "re", "all", "exists", "gt", "gte", "lt", "lte"}
 )
 
 #: Modifiers that Sigma allows and this project names on purpose when it skips them.
@@ -216,6 +216,26 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
         return None
 
     operators = [modifier for modifier in modifiers if modifier != "all"]
+    if "exists" in operators:
+        if any(modifier != "exists" for modifier in operators):
+            listed = "|".join(operators)
+            warn.append(
+                f"la selección `{name}` combina varios operadores en `{field}` (`{listed}`); "
+                "no la traduzco porque el orden cambia el resultado"
+            )
+            return None
+        op = "exists"
+        items = value if isinstance(value, list) else [value]
+        clauses = tuple(Clause(field, op, item) for item in items if isinstance(item, bool))
+        if not clauses:
+            warn.append(
+                f"la cláusula `{field}` de la selección `{name}` no tiene valores; se omite"
+            )
+            return None
+        if "all" in modifiers:
+            return clauses[0] if len(clauses) == 1 else AllOf(clauses)
+        return clauses[0] if len(clauses) == 1 else AnyOf(clauses)
+
     if len(set(operators)) > 1:
         listed = "|".join(operators)
         warn.append(

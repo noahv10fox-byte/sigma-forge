@@ -361,6 +361,7 @@ el mismo identificador.
 | `endswith` | Wazuh | Suricata, Elastic | — |
 | `re` | Wazuh | Suricata, Elastic | — |
 | `gt`, `gte`, `lt`, `lte` | Elastic | — | Wazuh, Suricata (aviso) |
+| `exists` | Elastic (`exists`) | — | Wazuh, Suricata (aviso) |
 | `all` | Wazuh, Elastic | Suricata | — |
 | `contains\|all`, `endswith\|all`, cualquier operador con `all` | Wazuh, Elastic | Suricata | — |
 | dos operadores en un campo (`contains\|startswith`) | — | — | todos (aviso) |
@@ -370,7 +371,7 @@ el mismo identificador.
 | `all of ...`, `all of them` | Wazuh, Elastic | Suricata | — |
 | `keywords` | — | — | todos (aviso) |
 | `base64`, `base64offset` | — | — | todos (aviso) |
-| `exists`, `cidr`, `fieldref`, `expand`, `wide`, `windash`, `utf16*` | — | — | todos (aviso) |
+| `cidr`, `fieldref`, `expand`, `wide`, `windash`, `utf16*` | — | — | todos (aviso) |
 | selección sin campo (`selection: mimikatz`) | — | — | todos (aviso) |
 
 La última columna mezcla dos cosas distintas:
@@ -396,7 +397,7 @@ La última columna mezcla dos cosas distintas:
 - **Elastic**: `term` es exacto solo en campos `keyword`; en campos `text` el analizador cambia el
   resultado. `wildcard` y `regexp` no son PCRE completo y son más caros. El traductor no conoce tu
   mapeo, así que no puede comprobar el tipo del campo.
-- **Modificadores no soportados**: `exists`, `cidr`, `base64`, `base64offset`, `windash`,
+- **Modificadores no soportados**: `cidr`, `base64`, `base64offset`, `windash`,
   `fieldref`, `wide`, `utf16*`, `expand`. Pasan la validación (son Sigma válido) pero la cláusula
   se omite con un aviso; `--strict` lo convierte en fallo.
 - **Comparaciones** (`gt`, `gte`, `lt`, `lte`): se traducen a `range` en Elastic; en Wazuh y

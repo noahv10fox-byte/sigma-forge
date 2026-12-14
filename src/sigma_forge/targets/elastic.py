@@ -45,6 +45,10 @@ def _clause(node: Clause, warn: list[str]) -> dict[str, Any]:
         return {"wildcard": {field: {"value": "*" + _escape_wildcard(_text(node.value))}}}
     if node.op in ("gt", "gte", "lt", "lte"):
         return {"range": {field: {node.op: node.value}}}
+    if node.op == "exists":
+        if bool(node.value):
+            return {"exists": {"field": field}}
+        return {"bool": {"must_not": [{"exists": {"field": field}}]}}
     warn.append(f"`{field}|re` se traduce a `regexp`; el coste es mayor que un `term`")
     return {"regexp": {field: {"value": _text(node.value)}}}
 

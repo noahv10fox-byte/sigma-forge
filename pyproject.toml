@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sigma-forge"
-version = "0.4.0"
+version = "0.5.0"
 description = "Traduce reglas Sigma a Wazuh, Suricata y Elastic y avisa de lo que no es exacto."
 readme = "README.md"
 requires-python = ">=3.10"

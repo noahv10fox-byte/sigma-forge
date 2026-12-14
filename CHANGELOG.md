@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.0] - 2026-12-14
+
+### Added
+- Soporte del modificador `exists` en Elastic (`exists` query, incluida la negación).
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

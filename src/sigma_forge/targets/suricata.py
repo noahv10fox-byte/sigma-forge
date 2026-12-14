@@ -81,6 +81,8 @@ def _option(clause: Clause, negated: bool, warn: list[str]) -> tuple[str, str | 
     """Return ``(option text, protocol)`` for one clause."""
     if clause.op in ("gt", "gte", "lt", "lte"):
         raise Unsupported(f"comparación `{clause.op}`: Suricata no la expresa en una firma")
+    if clause.op == "exists":
+        raise Unsupported("modificador `exists`: Suricata no la expresa en una firma")
     buffer, protocol = _buffer(clause.field, warn)
     value = _text(clause.value)
     suffix = f" {buffer};" if buffer else ""
