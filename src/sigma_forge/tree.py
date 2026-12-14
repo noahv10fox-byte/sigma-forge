@@ -15,7 +15,20 @@ from .condition import And, Cond, ConditionError, Negate, Of, Ref, parse_conditi
 
 #: Modifiers this project translates. Everything else is reported as a warning.
 SUPPORTED_MODIFIERS = frozenset(
-    {"contains", "startswith", "endswith", "re", "all", "exists", "cidr", "gt", "gte", "lt", "lte"}
+    {
+        "contains",
+        "startswith",
+        "endswith",
+        "re",
+        "all",
+        "exists",
+        "cidr",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "neq",
+    }
 )
 
 #: Modifiers that Sigma allows and this project names on purpose when it skips them.
@@ -188,7 +201,17 @@ def _build_keyword(name: str, warn: list[str]) -> None:
 def _build_map(name: str, mapping: dict[Any, Any], warn: list[str]) -> Node | None:
     nodes: list[Node] = []
     for raw_field, raw_value in mapping.items():
-        node = _build_field(name, str(raw_field), raw_value, warn)
+        field_key = str(raw_field)
+        parts = field_key.split("|")
+        modifiers = [part.strip().lower() for part in parts[1:] if part.strip()]
+        if "neq" in modifiers:
+            base_parts = [parts[0]] + [part for part in parts[1:] if part.strip().lower() != "neq"]
+            base_key = "|".join(base_parts)
+            node = _build_field(name, base_key, raw_value, warn)
+            if node is not None:
+                node = Not(node)
+        else:
+            node = _build_field(name, field_key, raw_value, warn)
         if node is not None:
             nodes.append(node)
     return _all(nodes)

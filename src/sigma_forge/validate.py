@@ -31,6 +31,7 @@ KNOWN_MODIFIERS = frozenset(
         "gte",
         "lt",
         "lte",
+        "neq",
         "re",
         "startswith",
         "utf16",

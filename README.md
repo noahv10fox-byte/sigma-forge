@@ -12,7 +12,7 @@ Traduce reglas [Sigma](https://github.com/SigmaHQ/sigma) a consultas de **Wazuh*
 - `--target all` traduce a los tres destinos en una pasada y `lint <dir>` resume un directorio entero.
 - Solo necesita `PyYAML` y la librería estándar. Sin red, sin motor de correlación.
 
-Versión actual: `0.6.0`.
+Versión actual: `0.7.0`.
 
 ## Instalación
 
@@ -363,8 +363,10 @@ el mismo identificador.
 | `endswith` | Wazuh | Suricata, Elastic | — |
 | `re` | Wazuh | Suricata, Elastic | — |
 | `gt`, `gte`, `lt`, `lte` | Elastic | — | Wazuh, Suricata (aviso) |
+| `neq` | Wazuh, Elastic | Suricata | — |
 | `exists` | Elastic (`exists`) | — | Wazuh, Suricata (aviso) |
 | `cidr` | Elastic (`range` sobre la red) | — | Wazuh, Suricata (aviso) |
+| `neq` | Wazuh, Elastic | Suricata | — |
 | `all` | Wazuh, Elastic | Suricata | — |
 | `contains\|all`, `endswith\|all`, cualquier operador con `all` | Wazuh, Elastic | Suricata | — |
 | dos operadores en un campo (`contains\|startswith`) | — | — | todos (aviso) |

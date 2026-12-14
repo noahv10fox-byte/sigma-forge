@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.7.0] - 2026-12-14
+
+### Added
+- Soporte del modificador `neq` (desigualdad): niega la cláusula entera. En Wazuh se traduce a `negate="yes"`, en Elastic a `must_not` y en Suricata a contenido negado. Se puede combinar con `contains`, `startswith`, `endswith`, `re` y `cidr`.
+
 ## [0.6.0] - 2026-12-14
 
 ### Added
