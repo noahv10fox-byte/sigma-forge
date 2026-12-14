@@ -58,6 +58,8 @@ def _regex(clause: Clause) -> str:
         raise Unsupported(f"comparación `{clause.op}`: Wazuh no la expresa en un único `<field>`")
     if clause.op == "exists":
         raise Unsupported("modificador `exists`: Wazuh no lo expresa en un único `<field>`")
+    if clause.op == "cidr":
+        raise Unsupported("modificador `cidr`: Wazuh no lo expresa en un único `<field>`")
     if clause.op == "re":
         return _text(clause.value)
     literal = _literal(_text(clause.value))

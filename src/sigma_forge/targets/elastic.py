@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
 from typing import Any
 
@@ -49,6 +50,20 @@ def _clause(node: Clause, warn: list[str]) -> dict[str, Any]:
         if bool(node.value):
             return {"exists": {"field": field}}
         return {"bool": {"must_not": [{"exists": {"field": field}}]}}
+    if node.op == "cidr":
+        try:
+            network = ipaddress.ip_network(str(node.value), strict=False)
+        except ValueError:
+            warn.append(f"`{field}|cidr` no es un CIDR válido: `{node.value}`")
+            return {"term": {field: node.value}}
+        return {
+            "range": {
+                field: {
+                    "gte": str(network.network_address),
+                    "lte": str(network.broadcast_address),
+                }
+            }
+        }
     warn.append(f"`{field}|re` se traduce a `regexp`; el coste es mayor que un `term`")
     return {"regexp": {field: {"value": _text(node.value)}}}
 

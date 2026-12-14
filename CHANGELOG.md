@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.6.0] - 2026-12-14
+
+### Added
+- Soporte del modificador `cidr` en Elastic (`range` sobre la red IP, incluidos rangos y host único). En Wazuh y Suricata no se puede expresar y la cláusula se omite con aviso.
+
 ## [0.5.0] - 2026-12-14
 
 ### Added

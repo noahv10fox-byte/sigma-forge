@@ -114,8 +114,15 @@ def test_keyword_selection_is_reported() -> None:
     assert any("palabra clave" in message for message in warn)
 
 
+def test_cidr_modifier_builds_clause() -> None:
+    rule = {"detection": {"selection": {"dst_ip|cidr": "10.0.0.0/8"}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree == Clause("dst_ip", "cidr", "10.0.0.0/8")
+    assert warn == []
+
+
 def test_unsupported_modifier_is_reported() -> None:
-    rule = {"detection": {"selection": {"A|cidr": "10.0.0.0/8"}, "condition": "selection"}}
+    rule = {"detection": {"selection": {"A|base64": "SQBFAFgA"}, "condition": "selection"}}
     tree, warn = _tree(rule)
     assert tree is None
     assert any("traduzco" in message for message in warn)

@@ -12,6 +12,8 @@ Traduce reglas [Sigma](https://github.com/SigmaHQ/sigma) a consultas de **Wazuh*
 - `--target all` traduce a los tres destinos en una pasada y `lint <dir>` resume un directorio entero.
 - Solo necesita `PyYAML` y la librería estándar. Sin red, sin motor de correlación.
 
+Versión actual: `0.6.0`.
+
 ## Instalación
 
 ```bash
@@ -362,6 +364,7 @@ el mismo identificador.
 | `re` | Wazuh | Suricata, Elastic | — |
 | `gt`, `gte`, `lt`, `lte` | Elastic | — | Wazuh, Suricata (aviso) |
 | `exists` | Elastic (`exists`) | — | Wazuh, Suricata (aviso) |
+| `cidr` | Elastic (`range` sobre la red) | — | Wazuh, Suricata (aviso) |
 | `all` | Wazuh, Elastic | Suricata | — |
 | `contains\|all`, `endswith\|all`, cualquier operador con `all` | Wazuh, Elastic | Suricata | — |
 | dos operadores en un campo (`contains\|startswith`) | — | — | todos (aviso) |
@@ -371,7 +374,7 @@ el mismo identificador.
 | `all of ...`, `all of them` | Wazuh, Elastic | Suricata | — |
 | `keywords` | — | — | todos (aviso) |
 | `base64`, `base64offset` | — | — | todos (aviso) |
-| `cidr`, `fieldref`, `expand`, `wide`, `windash`, `utf16*` | — | — | todos (aviso) |
+| `fieldref`, `expand`, `wide`, `windash`, `utf16*` | — | — | todos (aviso) |
 | selección sin campo (`selection: mimikatz`) | — | — | todos (aviso) |
 
 La última columna mezcla dos cosas distintas:
@@ -397,13 +400,15 @@ La última columna mezcla dos cosas distintas:
 - **Elastic**: `term` es exacto solo en campos `keyword`; en campos `text` el analizador cambia el
   resultado. `wildcard` y `regexp` no son PCRE completo y son más caros. El traductor no conoce tu
   mapeo, así que no puede comprobar el tipo del campo.
-- **Modificadores no soportados**: `cidr`, `base64`, `base64offset`, `windash`,
+- **Modificadores no soportados**: `base64`, `base64offset`, `windash`,
   `fieldref`, `wide`, `utf16*`, `expand`. Pasan la validación (son Sigma válido) pero la cláusula
   se omite con un aviso; `--strict` lo convierte en fallo.
 - **Comparaciones** (`gt`, `gte`, `lt`, `lte`): se traducen a `range` en Elastic; en Wazuh y
   Suricata no se pueden expresar y la cláusula se omite con aviso.
 - **Condiciones**: se aceptan `and`, `or`, `not`, paréntesis, `1 of`, `all of`, `them` y patrones con
   comodines. Cualquier otra forma (`| count() > 10`, `near`, `0 of`) se rechaza en la validación.
+- **CIDR** (`campo|cidr`): se traduce a un `range` sobre la red en Elastic (asume campo `ip`);
+  en Wazuh y Suricata no se puede expresar y la cláusula se omite con aviso.
 - **Selecciones sin campo** (búsqueda por palabra clave, por ejemplo `selection: mimikatz`): se
   validan con un aviso y no se traducen.
 - **Entrada**: se rechazan las reglas de más de 1 MiB (1 048 576 bytes) y los ficheros vacíos o que
