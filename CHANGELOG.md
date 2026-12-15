@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.10.0] - 2026-12-15
+
+### Added
+- Soporte de los modificadores `wide`, `utf16`, `utf16le` y `utf16be`: codifican el valor en UTF-16 (`utf16be` en big-endian, el resto en little-endian) antes de aplicarlo con `base64` o `base64offset`. Se combinan con `contains`, `startswith`, `endswith`, `re` y `eq`. Si se usan sin `base64`/`base64offset`, o junto a `windash`, la cláusula se omite con aviso.
+
 ## [0.9.0] - 2026-12-15
 
 ### Added

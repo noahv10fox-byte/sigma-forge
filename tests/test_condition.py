@@ -350,3 +350,83 @@ def test_windash_modifier_rejects_non_text_operator() -> None:
     tree, warn = _tree(rule)
     assert tree is None
     assert any("no es de texto" in message for message in warn)
+
+
+def test_wide_base64_encodes_utf16le() -> None:
+    rule = {"detection": {"selection": {"A|wide|base64": "test"}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree == Clause("A", "eq", "dABlAHMAdAA=")
+    assert warn == []
+
+
+@pytest.mark.parametrize("modifier", ["wide", "utf16", "utf16le"])
+def test_utf16_aliases_encode_utf16le(modifier: str) -> None:
+    rule = {
+        "detection": {
+            "selection": {"A|" + modifier + "|base64|contains": "test"},
+            "condition": "selection",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert tree == Clause("A", "contains", "dABlAHMAdAA=")
+    assert warn == []
+
+
+def test_utf16be_uses_big_endian() -> None:
+    rule = {"detection": {"selection": {"A|utf16be|base64": "test"}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree == Clause("A", "eq", "AHQAZQBzAHQ=")
+    assert warn == []
+
+
+def test_wide_base64offset_expands_to_three_variants() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A|wide|base64offset|contains": "test"},
+            "condition": "selection",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert isinstance(tree, AnyOf)
+    assert [clause.value for clause in tree.options] == ["dABlAHMAdA", "QAZQBzAHQA", "0AGUAcwB0A"]
+    assert all(clause.op == "contains" for clause in tree.options)
+    assert warn == []
+
+
+def test_wide_without_base64_is_omitted_with_warning() -> None:
+    rule = {"detection": {"selection": {"A|wide": "test"}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree is None
+    assert any("wide`/`utf16" in message and "base64" in message for message in warn)
+
+
+def test_wide_with_windash_is_omitted_with_warning() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A|wide|windash": "-enc"},
+            "condition": "selection",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert tree is None
+    assert any("combina `wide`/`utf16` con `windash`" in message for message in warn)
+
+
+def test_wide_base64_with_list_and_all() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A|wide|base64|all": ["test", "IEX"]},
+            "condition": "selection",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert isinstance(tree, AllOf)
+    assert [clause.value for clause in tree.options] == ["dABlAHMAdAA=", "SQBFAFgA"]
+    assert warn == []
+
+
+def test_wide_base64_skips_non_string_values() -> None:
+    rule = {"detection": {"selection": {"A|wide|base64": ["test", 5]}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert tree == Clause("A", "eq", "dABlAHMAdAA=")
+    assert warn == []
