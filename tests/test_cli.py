@@ -174,7 +174,7 @@ def test_version() -> None:
         cwd=ROOT,
     )
     assert result.returncode == 0
-    assert result.stdout.strip() == "sigma-forge 0.9.0"
+    assert result.stdout.strip() == "sigma-forge 0.10.0"
 
 
 def test_module_entry_point_matches_golden() -> None:

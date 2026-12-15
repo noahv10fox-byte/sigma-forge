@@ -33,6 +33,10 @@ SUPPORTED_MODIFIERS = frozenset(
         "re",
         "startswith",
         "windash",
+        "wide",
+        "utf16",
+        "utf16le",
+        "utf16be",
     }
 )
 
@@ -49,10 +53,6 @@ UNSUPPORTED_MODIFIERS = frozenset(
         "gte",
         "lt",
         "lte",
-        "utf16",
-        "utf16be",
-        "utf16le",
-        "wide",
     }
 )
 
@@ -240,10 +240,12 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
     has_base64 = "base64" in modifiers
     has_base64offset = "base64offset" in modifiers
     has_windash = "windash" in modifiers
+    wide_modifiers = {"wide", "utf16", "utf16le", "utf16be"}
+    has_wide = bool(wide_modifiers & set(modifiers))
     operators = [
         modifier
         for modifier in modifiers
-        if modifier not in {"all", "base64", "base64offset", "windash"}
+        if modifier not in {"all", "base64", "base64offset", "windash"} | wide_modifiers
     ]
     if "exists" in operators:
         if any(modifier != "exists" for modifier in operators):
@@ -307,6 +309,20 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
         )
         return None
 
+    if has_wide and has_windash:
+        warn.append(
+            f"la selección `{name}` combina `wide`/`utf16` con `windash` en `{field}`; "
+            "no la traduzco porque son transformaciones distintas"
+        )
+        return None
+
+    if has_wide and not (has_base64 or has_base64offset):
+        warn.append(
+            f"la selección `{name}` usa `wide`/`utf16` sin `base64` o `base64offset` en `{field}`; "
+            "no la traduzco porque la codificación UTF-16 solo es buscable codificada en Base64"
+        )
+        return None
+
     op = operators[0] if operators else "eq"
 
     if (has_base64 or has_base64offset) and op not in {
@@ -337,7 +353,14 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
         for item in items:
             if not isinstance(item, str):
                 continue
-            if has_base64:
+            if has_wide:
+                encoding = "utf-16-be" if "utf16be" in modifiers else "utf-16-le"
+                data = item.encode(encoding)
+                if has_base64:
+                    variants = [_base64.b64encode(data).decode("ascii")]
+                else:
+                    variants = _base64_offset_variants_bytes(data)
+            elif has_base64:
                 variants = [_base64_encode(item)]
             else:
                 variants = _base64_offset_variants(item)
@@ -394,6 +417,18 @@ def _base64_encode(value: str) -> str:
 def _base64_offset_variants(value: str) -> list[str]:
     """Return the three Base64 variants of ``value`` at the three byte offsets."""
     data = value.encode("utf-8")
+    start_offsets = (0, 2, 3)
+    end_offsets = (None, -3, -2)
+    variants: list[str] = []
+    for index in range(3):
+        encoded = _base64.b64encode(index * b" " + data).decode("ascii")
+        end = end_offsets[(len(data) + index) % 3]
+        variants.append(encoded[start_offsets[index] : end])
+    return variants
+
+
+def _base64_offset_variants_bytes(data: bytes) -> list[str]:
+    """Return the three Base64 variants of already-encoded ``data`` at offsets."""
     start_offsets = (0, 2, 3)
     end_offsets = (None, -3, -2)
     variants: list[str] = []
