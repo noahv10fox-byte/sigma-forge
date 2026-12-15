@@ -12,7 +12,7 @@ Traduce reglas [Sigma](https://github.com/SigmaHQ/sigma) a consultas de **Wazuh*
 - `--target all` traduce a los tres destinos en una pasada y `lint <dir>` resume un directorio entero.
 - Solo necesita `PyYAML` y la librería estándar. Sin red, sin motor de correlación.
 
-Versión actual: `0.7.0`.
+Versión actual: `0.8.0`.
 
 ## Instalación
 
@@ -364,6 +364,7 @@ el mismo identificador.
 | `re` | Wazuh | Suricata, Elastic | — |
 | `gt`, `gte`, `lt`, `lte` | Elastic | — | Wazuh, Suricata (aviso) |
 | `neq` | Wazuh, Elastic | Suricata | — |
+| `base64`, `base64offset` | Wazuh, Suricata, Elastic (transforman el valor) | — | — |
 | `exists` | Elastic (`exists`) | — | Wazuh, Suricata (aviso) |
 | `cidr` | Elastic (`range` sobre la red) | — | Wazuh, Suricata (aviso) |
 | `neq` | Wazuh, Elastic | Suricata | — |
@@ -375,7 +376,6 @@ el mismo identificador.
 | `1 of ...`, `1 of them` | Elastic | — | Wazuh, Suricata (aviso) |
 | `all of ...`, `all of them` | Wazuh, Elastic | Suricata | — |
 | `keywords` | — | — | todos (aviso) |
-| `base64`, `base64offset` | — | — | todos (aviso) |
 | `fieldref`, `expand`, `wide`, `windash`, `utf16*` | — | — | todos (aviso) |
 | selección sin campo (`selection: mimikatz`) | — | — | todos (aviso) |
 
@@ -402,9 +402,13 @@ La última columna mezcla dos cosas distintas:
 - **Elastic**: `term` es exacto solo en campos `keyword`; en campos `text` el analizador cambia el
   resultado. `wildcard` y `regexp` no son PCRE completo y son más caros. El traductor no conoce tu
   mapeo, así que no puede comprobar el tipo del campo.
-- **Modificadores no soportados**: `base64`, `base64offset`, `windash`,
-  `fieldref`, `wide`, `utf16*`, `expand`. Pasan la validación (son Sigma válido) pero la cláusula
-  se omite con un aviso; `--strict` lo convierte en fallo.
+- **Modificadores de codificación soportados**: `base64` y `base64offset` transforman el valor a
+  Base64 antes de traducirlo; son independientes del destino y se pueden combinar con `contains`,
+  `startswith`, `endswith`, `re` y `eq`. `base64offset` expande cada valor a las tres variantes
+  de desplazamiento.
+- **Modificadores no soportados**: `windash`, `fieldref`, `wide`, `utf16*`, `expand`. Pasan la
+  validación (son Sigma válido) pero la cláusula se omite con un aviso; `--strict` lo convierte
+  en fallo.
 - **Comparaciones** (`gt`, `gte`, `lt`, `lte`): se traducen a `range` en Elastic; en Wazuh y
   Suricata no se pueden expresar y la cláusula se omite con aviso.
 - **Condiciones**: se aceptan `and`, `or`, `not`, paréntesis, `1 of`, `all of`, `them` y patrones con

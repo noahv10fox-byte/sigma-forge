@@ -1,11 +1,10 @@
 regla: PowerShell With Base64 Encoded Payload (8a3d9e60-1f74-4c25-8b19-6e5a2d0c7b22)
 objetivo: suricata
 consulta:
-alert tcp any any -> any any (msg:"Sigma: PowerShell With Base64 Encoded Payload" content:"\powershell.exe"; sid:1617816; rev:1;)
+alert tcp any any -> any any (msg:"Sigma: PowerShell With Base64 Encoded Payload" content:"\powershell.exe"; content:"U1FCRkFGZ0E="; sid:1617816; rev:1;)
 
 avisos:
-  - la selección `selection_payload` usa modificadores que no traduzco (`base64`) (`base64` obligaría a codificar el valor en cada destino); la cláusula `CommandLine` se omite
-  - una parte de la condición se omite porque no se pudo traducir
   - Suricata inspecciona tráfico de red, no eventos de log: la firma es aproximada
   - el campo `Image` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo
   - `Image|endswith` no se puede anclar al final en Suricata: queda una coincidencia parcial
+  - el campo `CommandLine` no tiene equivalente en Suricata: se busca el valor en el payload, sin comprobar el nombre del campo

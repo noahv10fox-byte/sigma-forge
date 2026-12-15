@@ -122,17 +122,25 @@ def test_cidr_modifier_builds_clause() -> None:
 
 
 def test_unsupported_modifier_is_reported() -> None:
-    rule = {"detection": {"selection": {"A|base64": "SQBFAFgA"}, "condition": "selection"}}
+    rule = {"detection": {"selection": {"A|windash": "x"}, "condition": "selection"}}
     tree, warn = _tree(rule)
     assert tree is None
     assert any("traduzco" in message for message in warn)
 
 
-def test_base64_modifier_is_reported_by_name() -> None:
+def test_base64_modifier_is_supported() -> None:
     rule = {"detection": {"selection": {"A|base64": "SQBFAFgA"}, "condition": "selection"}}
     tree, warn = _tree(rule)
-    assert tree is None
-    assert any("base64" in message and "codificar" in message for message in warn)
+    assert tree == Clause("A", "eq", "U1FCRkFGZ0E=")
+    assert warn == []
+
+
+def test_base64offset_modifier_expands_to_three_variants() -> None:
+    rule = {"detection": {"selection": {"A|base64offset": "IEX"}, "condition": "selection"}}
+    tree, warn = _tree(rule)
+    assert isinstance(tree, AnyOf)
+    assert len(tree.options) == 3
+    assert warn == []
 
 
 def test_keywords_selection_is_reported() -> None:

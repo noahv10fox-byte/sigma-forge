@@ -6,6 +6,7 @@ reports what it cannot express, instead of dropping it without a word.
 
 from __future__ import annotations
 
+import base64 as _base64
 from collections.abc import Iterable
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
@@ -16,18 +17,20 @@ from .condition import And, Cond, ConditionError, Negate, Of, Ref, parse_conditi
 #: Modifiers this project translates. Everything else is reported as a warning.
 SUPPORTED_MODIFIERS = frozenset(
     {
-        "contains",
-        "startswith",
-        "endswith",
-        "re",
         "all",
-        "exists",
+        "base64",
+        "base64offset",
         "cidr",
+        "contains",
+        "endswith",
+        "exists",
         "gt",
         "gte",
         "lt",
         "lte",
         "neq",
+        "re",
+        "startswith",
     }
 )
 
@@ -227,18 +230,17 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
     unknown = sorted({modifier for modifier in modifiers if modifier not in SUPPORTED_MODIFIERS})
     if unknown:
         listed = "|".join(unknown)
-        hint = (
-            " (`base64` obligaría a codificar el valor en cada destino)"
-            if any(modifier.startswith("base64") for modifier in unknown)
-            else ""
-        )
         warn.append(
-            f"la selección `{name}` usa modificadores que no traduzco (`{listed}`){hint}; "
+            f"la selección `{name}` usa modificadores que no traduzco (`{listed}`); "
             f"la cláusula `{field}` se omite"
         )
         return None
 
-    operators = [modifier for modifier in modifiers if modifier != "all"]
+    has_base64 = "base64" in modifiers
+    has_base64offset = "base64offset" in modifiers
+    operators = [
+        modifier for modifier in modifiers if modifier not in {"all", "base64", "base64offset"}
+    ]
     if "exists" in operators:
         if any(modifier != "exists" for modifier in operators):
             listed = "|".join(operators)
@@ -287,8 +289,53 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
         )
         return None
 
+    if has_base64 and has_base64offset:
+        warn.append(
+            f"la selección `{name}` combina `base64` y `base64offset` en `{field}`; "
+            "no la traduzco porque son dos codificaciones distintas"
+        )
+        return None
+
     op = operators[0] if operators else "eq"
+
+    if (has_base64 or has_base64offset) and op not in {
+        "eq",
+        "contains",
+        "startswith",
+        "endswith",
+        "re",
+    }:
+        listed = "base64" if has_base64 else "base64offset"
+        warn.append(
+            f"la selección `{name}` usa `{listed}` con un operador que no es de texto "
+            f"(`{op}`); la cláusula `{field}` se omite"
+        )
+        return None
+
     items = value if isinstance(value, list) else [value]
+
+    if has_base64 or has_base64offset:
+        value_nodes: list[Node] = []
+        for item in items:
+            if not isinstance(item, str):
+                continue
+            if has_base64:
+                variants = [_base64_encode(item)]
+            else:
+                variants = _base64_offset_variants(item)
+            if len(variants) == 1:
+                value_nodes.append(Clause(field, op, variants[0]))
+            else:
+                value_nodes.append(AnyOf(tuple(Clause(field, op, variant) for variant in variants)))
+        if not value_nodes:
+            warn.append(
+                f"la cláusula `{field}` de la selección `{name}` no tiene valores; se omite"
+            )
+            return None
+        if "all" in modifiers:
+            return value_nodes[0] if len(value_nodes) == 1 else AllOf(tuple(value_nodes))
+        return value_nodes[0] if len(value_nodes) == 1 else AnyOf(tuple(value_nodes))
+
     clauses = tuple(Clause(field, op, item) for item in items if _is_scalar(item))
     if not clauses:
         warn.append(f"la cláusula `{field}` de la selección `{name}` no tiene valores; se omite")
@@ -300,6 +347,24 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
 
 def _is_scalar(value: Any) -> bool:
     return isinstance(value, (str, int, float, bool))
+
+
+def _base64_encode(value: str) -> str:
+    """Encode ``value`` as standard Base64, as Sigma's ``base64`` modifier does."""
+    return _base64.b64encode(value.encode("utf-8")).decode("ascii")
+
+
+def _base64_offset_variants(value: str) -> list[str]:
+    """Return the three Base64 variants of ``value`` at the three byte offsets."""
+    data = value.encode("utf-8")
+    start_offsets = (0, 2, 3)
+    end_offsets = (None, -3, -2)
+    variants: list[str] = []
+    for index in range(3):
+        encoded = _base64.b64encode(index * b" " + data).decode("ascii")
+        end = end_offsets[(len(data) + index) % 3]
+        variants.append(encoded[start_offsets[index] : end])
+    return variants
 
 
 def conjuncts(node: Node | None) -> list[Node]:

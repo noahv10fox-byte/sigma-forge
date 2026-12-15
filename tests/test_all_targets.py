@@ -130,7 +130,7 @@ def test_all_lists_validation_warnings_once(capsys: pytest.CaptureFixture[str]) 
     payload: dict[str, Any] = json.loads(out)
     for target in TARGETS:
         avisos = payload[target]["avisos"]
-        assert len([aviso for aviso in avisos if "base64" in aviso]) == 1
+        assert len([aviso for aviso in avisos if "base64" in aviso]) == 0
 
 
 def test_invalid_rule_exits_two_with_all(capsys: pytest.CaptureFixture[str]) -> None:

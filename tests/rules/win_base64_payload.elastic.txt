@@ -3,15 +3,27 @@ objetivo: elastic
 consulta:
 {
   "query": {
-    "wildcard": {
-      "Image": {
-        "value": "*\\\\powershell.exe"
-      }
+    "bool": {
+      "filter": [
+        {
+          "wildcard": {
+            "Image": {
+              "value": "*\\\\powershell.exe"
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "CommandLine": {
+              "value": "*U1FCRkFGZ0E=*"
+            }
+          }
+        }
+      ]
     }
   }
 }
 
 avisos:
-  - la selección `selection_payload` usa modificadores que no traduzco (`base64`) (`base64` obligaría a codificar el valor en cada destino); la cláusula `CommandLine` se omite
-  - una parte de la condición se omite porque no se pudo traducir
   - `Image|endswith` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado
+  - `CommandLine|contains` se traduce a `wildcard`; en campos `text` el analizador puede cambiar el resultado

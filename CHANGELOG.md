@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.8.0] - 2026-12-15
+
+### Added
+- Soporte de los modificadores `base64` y `base64offset`: transforman el valor a Base64 antes de traducirlo, son independientes del destino y se pueden combinar con `contains`, `startswith`, `endswith`, `re` y `eq`. `base64offset` expande cada valor a las tres variantes de desplazamiento.
+
 ## [0.7.0] - 2026-12-14
 
 ### Added
