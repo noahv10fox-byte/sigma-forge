@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.9.0] - 2026-12-15
+
+### Added
+- Soporte del modificador `windash`: genera las cinco variantes de guion (`-`, `/`, `–`, `—`, `―`) en cada guion del valor y expande la cláusula a un OR de variantes. Se combina con `contains`, `startswith`, `endswith`, `re` y `eq`. Útil para detectar flags de Windows escritos con cualquier guion.
+
 ## [0.8.0] - 2026-12-15
 
 ### Added

@@ -10,6 +10,7 @@ import base64 as _base64
 from collections.abc import Iterable
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
+from itertools import product
 from typing import Any
 
 from .condition import And, Cond, ConditionError, Negate, Of, Ref, parse_condition
@@ -31,6 +32,7 @@ SUPPORTED_MODIFIERS = frozenset(
         "neq",
         "re",
         "startswith",
+        "windash",
     }
 )
 
@@ -51,7 +53,6 @@ UNSUPPORTED_MODIFIERS = frozenset(
         "utf16be",
         "utf16le",
         "wide",
-        "windash",
     }
 )
 
@@ -238,8 +239,11 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
 
     has_base64 = "base64" in modifiers
     has_base64offset = "base64offset" in modifiers
+    has_windash = "windash" in modifiers
     operators = [
-        modifier for modifier in modifiers if modifier not in {"all", "base64", "base64offset"}
+        modifier
+        for modifier in modifiers
+        if modifier not in {"all", "base64", "base64offset", "windash"}
     ]
     if "exists" in operators:
         if any(modifier != "exists" for modifier in operators):
@@ -296,6 +300,13 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
         )
         return None
 
+    if has_windash and (has_base64 or has_base64offset):
+        warn.append(
+            f"la selección `{name}` combina `windash` con `base64`/`base64offset` en `{field}`; "
+            "no la traduzco porque son transformaciones distintas"
+        )
+        return None
+
     op = operators[0] if operators else "eq"
 
     if (has_base64 or has_base64offset) and op not in {
@@ -312,6 +323,13 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
         )
         return None
 
+    if has_windash and op not in {"eq", "contains", "startswith", "endswith", "re"}:
+        warn.append(
+            f"la selección `{name}` usa `windash` con un operador que no es de texto "
+            f"(`{op}`); la cláusula `{field}` se omite"
+        )
+        return None
+
     items = value if isinstance(value, list) else [value]
 
     if has_base64 or has_base64offset:
@@ -323,6 +341,25 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
                 variants = [_base64_encode(item)]
             else:
                 variants = _base64_offset_variants(item)
+            if len(variants) == 1:
+                value_nodes.append(Clause(field, op, variants[0]))
+            else:
+                value_nodes.append(AnyOf(tuple(Clause(field, op, variant) for variant in variants)))
+        if not value_nodes:
+            warn.append(
+                f"la cláusula `{field}` de la selección `{name}` no tiene valores; se omite"
+            )
+            return None
+        if "all" in modifiers:
+            return value_nodes[0] if len(value_nodes) == 1 else AllOf(tuple(value_nodes))
+        return value_nodes[0] if len(value_nodes) == 1 else AnyOf(tuple(value_nodes))
+
+    if has_windash:
+        value_nodes: list[Node] = []
+        for item in items:
+            if not isinstance(item, str):
+                continue
+            variants = _windash_variants(item)
             if len(variants) == 1:
                 value_nodes.append(Clause(field, op, variants[0]))
             else:
@@ -365,6 +402,23 @@ def _base64_offset_variants(value: str) -> list[str]:
         end = end_offsets[(len(data) + index) % 3]
         variants.append(encoded[start_offsets[index] : end])
     return variants
+
+
+WINDASH_CHARS = ("-", "/", "\u2013", "\u2014", "\u2015")
+
+
+def _windash_variants(value: str) -> list[str]:
+    """Return every dash permutation of ``value`` that Sigma's ``windash`` implies."""
+    positions = [index for index, char in enumerate(value) if char == "-"]
+    if not positions:
+        return [value]
+    variants: list[str] = []
+    for combo in product(WINDASH_CHARS, repeat=len(positions)):
+        chars = list(value)
+        for index, char in zip(positions, combo, strict=False):
+            chars[index] = char
+        variants.append("".join(chars))
+    return list(dict.fromkeys(variants))
 
 
 def conjuncts(node: Node | None) -> list[Node]:

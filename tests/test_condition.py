@@ -122,7 +122,7 @@ def test_cidr_modifier_builds_clause() -> None:
 
 
 def test_unsupported_modifier_is_reported() -> None:
-    rule = {"detection": {"selection": {"A|windash": "x"}, "condition": "selection"}}
+    rule = {"detection": {"selection": {"A|expand": "x"}, "condition": "selection"}}
     tree, warn = _tree(rule)
     assert tree is None
     assert any("traduzco" in message for message in warn)
@@ -293,3 +293,60 @@ def test_combined_comparison_operators_are_rejected() -> None:
     tree, warn = _tree(rule)
     assert tree is None
     assert any("traduzco" in message for message in warn)
+
+
+def test_windash_modifier_expands_to_five_variants() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A|windash": "-enc"},
+            "condition": "selection",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert isinstance(tree, AnyOf)
+    assert len(tree.options) == 5
+    assert {clause.value for clause in tree.options} == {
+        "-enc",
+        "/enc",
+        "\u2013enc",
+        "\u2014enc",
+        "\u2015enc",
+    }
+    assert warn == []
+
+
+def test_windash_modifier_combines_with_contains() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A|windash|contains": "-enc"},
+            "condition": "selection",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert isinstance(tree, AnyOf)
+    assert all(clause.op == "contains" for clause in tree.options)
+    assert warn == []
+
+
+def test_windash_modifier_rejects_base64() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A|windash|base64": "-enc"},
+            "condition": "selection",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert tree is None
+    assert any("combina `windash` con `base64`" in message for message in warn)
+
+
+def test_windash_modifier_rejects_non_text_operator() -> None:
+    rule = {
+        "detection": {
+            "selection": {"A|windash|gt": 1},
+            "condition": "selection",
+        }
+    }
+    tree, warn = _tree(rule)
+    assert tree is None
+    assert any("no es de texto" in message for message in warn)
