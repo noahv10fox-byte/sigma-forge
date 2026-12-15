@@ -12,7 +12,7 @@ Traduce reglas [Sigma](https://github.com/SigmaHQ/sigma) a consultas de **Wazuh*
 - `--target all` traduce a los tres destinos en una pasada y `lint <dir>` resume un directorio entero.
 - Solo necesita `PyYAML` y la librería estándar. Sin red, sin motor de correlación.
 
-Versión actual: `0.9.0`.
+Versión actual: `0.10.0`.
 
 ## Instalación
 
@@ -366,6 +366,7 @@ el mismo identificador.
 | `neq` | Wazuh, Elastic | Suricata | — |
 | `base64`, `base64offset` | Wazuh, Suricata, Elastic (transforman el valor) | — | — |
 | `windash` | Wazuh, Suricata, Elastic (transforman el valor) | — | — |
+| `wide`, `utf16`, `utf16le`, `utf16be` | Wazuh, Suricata, Elastic (UTF-16 + Base64, transforman el valor) | — | — |
 | `exists` | Elastic (`exists`) | — | Wazuh, Suricata (aviso) |
 | `cidr` | Elastic (`range` sobre la red) | — | Wazuh, Suricata (aviso) |
 | `neq` | Wazuh, Elastic | Suricata | — |
@@ -377,7 +378,7 @@ el mismo identificador.
 | `1 of ...`, `1 of them` | Elastic | — | Wazuh, Suricata (aviso) |
 | `all of ...`, `all of them` | Wazuh, Elastic | Suricata | — |
 | `keywords` | — | — | todos (aviso) |
-| `fieldref`, `expand`, `wide`, `utf16*` | — | — | todos (aviso) |
+| `fieldref`, `expand` | — | — | todos (aviso) |
 | selección sin campo (`selection: mimikatz`) | — | — | todos (aviso) |
 
 La última columna mezcla dos cosas distintas:
@@ -407,11 +408,15 @@ La última columna mezcla dos cosas distintas:
   Base64 antes de traducirlo; son independientes del destino y se pueden combinar con `contains`,
   `startswith`, `endswith`, `re` y `eq`. `base64offset` expande cada valor a las tres variantes
   de desplazamiento.
+- **Modificadores `wide` / `utf16`**: `wide`, `utf16` y `utf16le` codifican el valor en UTF-16
+  little-endian; `utf16be` usa big-endian. Deben combinarse con `base64` o `base64offset`, y
+  aceptan los mismos operadores de texto. Si se usan solos o junto a `windash`, la cláusula se
+  omite con un aviso porque la codificación UTF-16 solo se busca codificada en Base64.
 - **Modificador `windash`**: genera las cinco variantes de guion (`-`, `/`, `–`, `—`, `―`) en
   cada guion del valor y expande la cláusula a un OR de variantes; se combina con `contains`,
   `startswith`, `endswith`, `re` y `eq`. Útil para detectar flags de Windows escritos con
   cualquier guion.
-- **Modificadores no soportados**: `fieldref`, `wide`, `utf16*`, `expand`. Pasan la
+- **Modificadores no soportados**: `fieldref`, `expand`. Pasan la
   validación (son Sigma válido) pero la cláusula se omite con un aviso; `--strict` lo convierte
   en fallo.
 - **Comparaciones** (`gt`, `gte`, `lt`, `lte`): se traducen a `range` en Elastic; en Wazuh y
