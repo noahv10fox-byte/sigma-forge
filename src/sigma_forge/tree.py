@@ -355,23 +355,23 @@ def _build_field(name: str, field_key: str, value: Any, warn: list[str]) -> Node
         return value_nodes[0] if len(value_nodes) == 1 else AnyOf(tuple(value_nodes))
 
     if has_windash:
-        value_nodes: list[Node] = []
+        nodes: list[Node] = []
         for item in items:
             if not isinstance(item, str):
                 continue
             variants = _windash_variants(item)
             if len(variants) == 1:
-                value_nodes.append(Clause(field, op, variants[0]))
+                nodes.append(Clause(field, op, variants[0]))
             else:
-                value_nodes.append(AnyOf(tuple(Clause(field, op, variant) for variant in variants)))
-        if not value_nodes:
+                nodes.append(AnyOf(tuple(Clause(field, op, variant) for variant in variants)))
+        if not nodes:
             warn.append(
                 f"la cláusula `{field}` de la selección `{name}` no tiene valores; se omite"
             )
             return None
         if "all" in modifiers:
-            return value_nodes[0] if len(value_nodes) == 1 else AllOf(tuple(value_nodes))
-        return value_nodes[0] if len(value_nodes) == 1 else AnyOf(tuple(value_nodes))
+            return nodes[0] if len(nodes) == 1 else AllOf(tuple(nodes))
+        return nodes[0] if len(nodes) == 1 else AnyOf(tuple(nodes))
 
     clauses = tuple(Clause(field, op, item) for item in items if _is_scalar(item))
     if not clauses:
